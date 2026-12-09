@@ -1,0 +1,13 @@
+import * as s from "../core/validation/index.js";
+import type { EnumSchema } from "../core/validation/schema.js";
+
+export const Sort2 = {
+  Score: "score",
+  Stories: "stories",
+  ModelStories: "model_stories",
+  Sentiment: "sentiment",
+  SentimentChange: "sentiment_change",
+} as const;
+export type Sort2 = (typeof Sort2)[keyof typeof Sort2] | (string & {});
+
+export const sort2Schema: EnumSchema<Sort2> = s.enumOf<Sort2>(Sort2);
