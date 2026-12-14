@@ -1,6 +1,6 @@
 # Reference
 
-> Source: [AlphaaiClient](src/client.ts)
+> Source: [AlphaiClient](src/client.ts)
 
 ## Calendar
 
@@ -92,8 +92,8 @@ if (result.ok) {
 | <code>fromDate?</code> | <code>string</code> | Window start, inclusive. `YYYY-MM-DD` (UTC midnight) or an ISO datetime (naive = UTC). Default: today, UTC midnight. |
 | <code>toDate?</code> | <code>string</code> | Window end, exclusive. Same formats. Default `from_date` + 7 days; span capped at 400 days. |
 | <code>eventKey?</code> | <code>string</code> | Narrow to specific series, comma-separated. Unknown keys return 400. |
-| <code>importance?</code> | <code>[ImportanceGetApiCalendar](src/models/importance-get-api-calendar.ts)</code> | Narrow by importance tier. |
-| <code>country?</code> | <code>[CountryGetApiCalendar](src/models/country-get-api-calendar.ts)</code> | v1 covers US releases only. |
+| <code>importance?</code> | <code>[Importance](src/models/importance.ts)</code> | Narrow by importance tier. |
+| <code>country?</code> | <code>[Country](src/models/country.ts)</code> | v1 covers US releases only.<br>**Default**: "US" |
 
 </dd>
 </dl>
@@ -113,138 +113,7 @@ if (result.ok) {
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CalendarEvents, Calendar.GetApiCalendarError&gt;</code>, with `result.value` of type <code>[CalendarEvents](src/models/calendar-events.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
-
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-</details>
-
-<details>
-<summary><code>getApiCalendarEarnings(request?: Calendar.GetApiCalendarEarningsRequest, options?: RequestOptions): ApiPromise&lt;EarningsCalendar, Calendar.GetApiCalendarEarningsError&gt;</code></summary>
-
-<dl>
-<dd>
-
-### Description
-
-<dl>
-<dd>
-
-Companies with an upcoming report date, by day. Only dates the source
-marks as confirmed are listed; estimates are left out, so later days
-fill in as companies announce, and a company missing here may still
-report. Covers large and actively followed companies, not every listing.
-
-Today and the 7 days before it also list the companies whose report we
-read, on the day the filing landed, with `status` `reported`. Set
-`from_date` to reach them; the default window starts today. A company
-can appear on a past day and on a later date when the source still
-holds that date.
-
-One row per company on a day, share classes included. Rows are ordered by
-day, then by how much recent news the company drew. There is no pagination:
-the window and the calendar's own size bound the response.
-
-`report_date` is a New York market day. `session` is the expected
-session when the source states one, never an exact time. `status` turns
-to `reported` once the company's SEC filing lands, which can be up to
-two days before `report_date`; `reported_at` is then that filing's
-acceptance time. A company outside SEC filings (a foreign local listing)
-stays `scheduled`.
-
-`detail=full` adds `previous_read`: the company's own guidance and what
-to watch, from our AI read of its previous report. It is not an analyst
-estimate. It also adds `report_read`, the uid, listing, period and verdict
-of our read of the report the row is about. Use
-`/api/symbols/{ticker}/earnings/` for the reads themselves and
-`/api/calendar/` for macro releases.
-
-</dd>
-</dl>
-
-### Direct Usage
-
-<dl>
-<dd>
-
-```ts
-try {
-  const response = await client.calendar.getApiCalendarEarnings({
-    fromDate: "2026-11-09",
-    toDate: "2026-11-16",
-    ticker: "NVDA,GOOGL",
-    sector: "Healthcare",
-  });
-  // TODO: Handle 'response' of type EarningsCalendar
-} catch (err) {
-  // TODO: Handle 'err' of type Calendar.GetApiCalendarEarningsError, discriminated with 'err.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Usage as ApiResult
-
-<dl>
-<dd>
-
-```ts
-const result = await client.calendar
-  .getApiCalendarEarnings({
-    fromDate: "2026-11-09",
-    toDate: "2026-11-16",
-    ticker: "NVDA,GOOGL",
-    sector: "Healthcare",
-  })
-  .asApiResult();
-// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
-if (result.ok) {
-  // TODO: Use 'result.value' of type EarningsCalendar
-} else {
-  // TODO: Handle 'result', discriminated with 'result.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Parameters
-
-<dl>
-<dd>
-
-| Name | Type | Description |
-| --- | --- | --- |
-| <code>fromDate?</code> | <code>string</code> (date) | First market day, inclusive, `YYYY-MM-DD`. Default: today in New York. Days more than 7 days before today hold no rows. |
-| <code>toDate?</code> | <code>string</code> (date) | Last market day, exclusive. Default `from_date` + 7 days; span capped at 45 days. |
-| <code>ticker?</code> | <code>string</code> | Only these companies, comma-separated, up to 50. Another share class of a company matches and answers under the symbol you asked for. |
-| <code>sector?</code> | <code>string</code> | Only this sector, case-insensitive, as `/api/symbols/` spells it. |
-| <code>detail?</code> | <code>[DetailGetApiCalendarEarnings](src/models/detail-get-api-calendar-earnings.ts)</code> | `full` adds `previous_read` and `report_read` to each row. |
-
-</dd>
-</dl>
-
-### Response
-
-<dl>
-<dd>
-
-**Direct**: `await client.calendar.getApiCalendarEarnings(request)`
-
-- **OnSuccess**: <code>[EarningsCalendar](src/models/earnings-calendar.ts)</code>
-- **OnError**: throws <code>[Calendar.GetApiCalendarEarningsError](src/resources/calendar.ts)</code>, with `err.payload` discriminated on `kind`
-
-**As ApiResult**: `await client.calendar.getApiCalendarEarnings(request).asApiResult()`
-
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;EarningsCalendar, Calendar.GetApiCalendarEarningsError&gt;</code>, with `result.value` of type <code>[EarningsCalendar](src/models/earnings-calendar.ts)</code>
-- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
-
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+**Thrown**: <code>[AlphaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -353,7 +222,7 @@ if (result.ok) {
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;Coverage, CoverageApi.GetApiCoverageError&gt;</code>, with `result.value` of type <code>[Coverage](src/models/coverage.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+**Thrown**: <code>[AlphaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -491,9 +360,9 @@ if (result.ok) {
 | <code>excludeCategories?</code> | <code>[NewsCategory](src/models/news-category.ts)[]</code> | Drop these categories from the feed. Same single / CSV / repeated forms as `category`. |
 | <code>minRelevance?</code> | <code>number</code> | Override the default ≥4 threshold.<br>**Default**: 4 |
 | <code>pageSize?</code> | <code>number</code> | Items per page, default `10`. Any value from `1` to `20` is accepted on every tier; `21`-`50` requires a Pro key. A value outside `1`-`50`, or an over-`20` page without a Pro key, returns 400 — the page is never silently clamped. Pagination is otherwise unchanged: pass each response's `next_cursor` back as `cursor` regardless of page size. `limit` is accepted as an alias.<br>**Default**: 10 |
-| <code>collapse?</code> | <code>[CollapseGetApiNews](src/models/collapse-get-api-news.ts)</code> | `story` collapses coverage of one event to a single representative row (the story root): syndicated reprints and independently written articles about the same event, matched on headline and lead similarity. Populates the `story_id`, `sources_count` and `sources` fields on each item. Omit for the full feed (every article, story fields `null`). Only `story` is accepted; any other value returns 400.<br>Note: row-level filters (`symbol`, `category`, `min_relevance`) apply to the story's representative root, so a story whose root does not match the filter is omitted entirely. The root is the best copy the enricher has seen: a later copy that outscores a weak root (one below 7) takes the root over, so a story's `story_id` and its place in the feed can move once to that copy; a root at 7 or above is never replaced. An 8-K that carries a press release as its exhibit is a member of that release's story (same issuer, the release's headline inside the filing, within 3 hours) when the release itself scores at or above the feed floor, so with `source_type=sec_form8k` a collapsed feed omits such filings — read them uncollapsed. A filing whose release scored below the floor stays its own story. |
+| <code>collapse?</code> | <code>[Collapse](src/models/collapse.ts)</code> | `story` collapses coverage of one event to a single representative row (the story root): syndicated reprints and independently written articles about the same event, matched on headline and lead similarity. Populates the `story_id`, `sources_count` and `sources` fields on each item. Omit for the full feed (every article, story fields `null`). Only `story` is accepted; any other value returns 400.<br>Note: row-level filters (`symbol`, `category`, `min_relevance`) apply to the story's representative root, so a story whose root does not match the filter is omitted entirely. The root is the best copy the enricher has seen: a later copy that outscores a weak root (one below 7) takes the root over, so a story's `story_id` and its place in the feed can move once to that copy; a root at 7 or above is never replaced. An 8-K that carries a press release as its exhibit is a member of that release's story (same issuer, the release's headline inside the filing, within 3 hours) when the release itself scores at or above the feed floor, so with `source_type=sec_form8k` a collapsed feed omits such filings — read them uncollapsed. A filing whose release scored below the floor stays its own story. |
 | <code>collapseStories?</code> | <code>boolean</code> | Boolean alias matching the MCP and Python SDK option. `true` is equivalent to `collapse=story`; `false` leaves articles ungrouped. Send either `collapse` or `collapse_stories`, not both (400).<br>**Default**: false |
-| <code>sort?</code> | <code>[Sort1GetApiNews](src/models/sort1-get-api-news.ts)</code> | `published` (default) is the reverse-chronological feed. `ingested` is delta-polling mode: rows in the order they became available, ascending, with `next_cursor` always returned (empty `results` = caught up) — see the endpoint description. All other filters apply unchanged in both modes. Cursors are mode-specific: a cursor is only valid with the sort mode that issued it (a mismatch returns 400). |
+| <code>sort?</code> | <code>[SortIngested](src/models/sort-ingested.ts)</code> | `published` (default) is the reverse-chronological feed. `ingested` is delta-polling mode: rows in the order they became available, ascending, with `next_cursor` always returned (empty `results` = caught up) — see the endpoint description. All other filters apply unchanged in both modes. Cursors are mode-specific: a cursor is only valid with the sort mode that issued it (a mismatch returns 400).<br>**Default**: "published" |
 | <code>fromDate?</code> | <code>Date</code> (date-time) | Inclusive lower bound on `time_published` — when the article was published, not when it entered the feed. ISO-8601; a value without a timezone is read as UTC. A bare date (`2026-06-01`) means that day's midnight.<br>Reaching further back than your plan's archive horizon returns 403 (see the `403` response) — the window is subject to the same tiered depth as a deep `cursor`, and on the first page just the same. Cannot be combined with `sort=ingested` (400): delta mode returns rows in ingest order from your cursor and never walks back into history. |
 | <code>toDate?</code> | <code>Date</code> (date-time) | Inclusive upper bound on `time_published`, same format as `from_date`. A bare date (`2026-06-01`) covers the WHOLE day (through `23:59:59.999999Z`), so `from_date=2026-06-01&to_date=2026-06-01` returns that day rather than an empty page. `from_date` later than `to_date` returns 400. |
 | <code>sourceType?</code> | <code>[NewsSourceType](src/models/news-source-type.ts)[]</code> | Keep only rows ingested from these sources: `gdelt` (press coverage), `sec_form4` (insider transactions), `sec_form8k` (8-K current reports), `sec_form6k` (a foreign private issuer's 6-K earnings release). Same single / CSV / repeated forms as `category`, OR-matched. Unknown values return 400. Composes with every other filter: `source_type=sec_form8k&symbol=NVDA` is one company's 8-Ks, `source_type=gdelt&min_relevance=8` is the press without any filing. |
@@ -517,7 +386,7 @@ if (result.ok) {
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;NewsPagination, News.GetApiNewsError&gt;</code>, with `result.value` of type <code>[NewsPagination](src/models/news-pagination.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+**Thrown**: <code>[AlphaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -635,7 +504,7 @@ if (result.ok) {
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;WatchlistBriefDto, News.GetApiNewsBriefError&gt;</code>, with `result.value` of type <code>[WatchlistBriefDto](src/models/watchlist-brief-dto.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+**Thrown**: <code>[AlphaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -728,7 +597,7 @@ if (result.ok) {
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;RichNewsArticle, News.GetApiNewsByUidError&gt;</code>, with `result.value` of type <code>[RichNewsArticle](src/models/rich-news-article.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+**Thrown**: <code>[AlphaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -820,7 +689,7 @@ if (result.ok) {
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiNewsRelatedResponse, News.GetApiNewsByUidRelatedError&gt;</code>, with `result.value` of type <code>[ApiNewsRelatedResponse](src/models/api-news-related-response.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+**Thrown**: <code>[AlphaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -930,10 +799,10 @@ if (result.ok) {
 | <code>minRelevance?</code> | <code>number</code> | Override the default ≥4 threshold. Insider rows score deterministically from the event's summed dollar value (plus buy/10b5-1 modifiers), and a sale tops out at 6, so this acts as an "only large trades" dial: `min_relevance=6` keeps purchases from roughly $500k and sales from roughly $1M, `min_relevance=7` keeps purchases from roughly $1M and no sales, except a large buyback by the company from a holder who keeps a stake (`transaction_code` `D`). A 10b5-1 plan trade sits one step lower.<br>**Default**: 4 |
 | <code>is10B51?</code> | <code>boolean</code> | Filter on the same field each item's `insider` block reports: the event's Rule 10b5-1 status. Omit for every event; `false` returns discretionary trades only — the "hide pre-scheduled sales" dial, since a 10b5-1 ladder was set up months earlier and carries no timing decision; `true` returns plan events only. Event-level, like the field itself: a filing whose group mixes plan and discretionary tranches counts as a plan event on both. The two values partition the feed, so `true` and `false` pages always add up to the unfiltered one. |
 | <code>pageSize?</code> | <code>number</code> | Items per page, default `10`. Any value from `1` to `20` is accepted on every tier; `21`-`50` requires a Pro key. A value outside `1`-`50`, or an over-`20` page without a Pro key, returns 400. `limit` is accepted as an alias.<br>**Default**: 10 |
-| <code>sort?</code> | <code>[Sort1GetApiNewsInsider](src/models/sort1-get-api-news-insider.ts)</code> | `published` (default) is the reverse-chronological feed. `ingested` is delta-polling mode, with the same contract as on `/api/news/`: rows in the order they became available, ascending, `next_cursor` always returned (empty `results` = caught up), and all other filters applied unchanged. Prefer it for watching insider activity — a Form 4 is filed days after the trade it reports, so a new event routinely lands below the newest page of the publish-ordered feed and a poller reading only the head misses it. Cursors are mode-specific: a cursor is only valid with the sort mode that issued it (a mismatch returns 400). |
+| <code>sort?</code> | <code>[SortIngested](src/models/sort-ingested.ts)</code> | `published` (default) is the reverse-chronological feed. `ingested` is delta-polling mode, with the same contract as on `/api/news/`: rows in the order they became available, ascending, `next_cursor` always returned (empty `results` = caught up), and all other filters applied unchanged. Prefer it for watching insider activity — a Form 4 is filed days after the trade it reports, so a new event routinely lands below the newest page of the publish-ordered feed and a poller reading only the head misses it. Cursors are mode-specific: a cursor is only valid with the sort mode that issued it (a mismatch returns 400).<br>**Default**: "published" |
 | <code>fromDate?</code> | <code>Date</code> (date-time) | Inclusive lower bound on `time_published`, identical in format and behaviour to the parameter on `/api/news/` (ISO-8601, naive read as UTC, tier-gated with 403, refused with `sort=ingested`).<br>Note which clock it is: `time_published` is when the filing reached the feed, NOT the insider's `transaction_date` reported in the `insider` block. A Form 4 is filed days after the trade, so a window over trade dates is a different question and this parameter does not answer it. |
 | <code>toDate?</code> | <code>Date</code> (date-time) | Inclusive upper bound on `time_published`. A bare date covers the whole day; same clock caveat as `from_date`. |
-| <code>format?</code> | <code>[FormatGetApiNewsInsider](src/models/format-get-api-news-insider.ts)</code> | Response format. `json` (default) is the page described below.<br>`csv` streams the same feed as a file: one row per insider event,<br>the same filters (`symbol`, `min_relevance`, `is_10b5_1`,<br>`from_date`/`to_date`, `sort`, `cursor`), walked page by page on<br>the server up to your plan's **row cap** — Free 500, Basic 2 000,<br>Pro 10 000 rows per file — inside your plan's archive horizon<br>(30 / 90 / 180 days). `page_size` has no effect on CSV. One<br>request counts once against your rate limit, whatever the file's<br>length.<br><br>Where a JSON page past the horizon returns 403, the file stops at the horizon and the<br>response headers say so (`X-Alphai-Truncated: archive_horizon`).<br>Validation errors (a bad cursor, an inverted window, a window with<br>`sort=ingested`) are the same 400 JSON bodies as for `format=json`,<br>sent before any row.<br><br>Concurrent feed changes or a connection error can interrupt the<br>stream after headers are sent. Accept a file only after the stream<br>completes and the number of parsed CSV data rows matches<br>`X-Alphai-Rows`. Otherwise discard the partial file and retry the<br>original request; do not advance to `X-Alphai-Next-Cursor`.<br><br>Response: `Content-Type: text/csv; charset=utf-8`,<br>`Content-Disposition: attachment; filename="alphai-insider-<date>.csv"`,<br>`Cache-Control: private, no-store`, plus the `X-Alphai-*` headers<br>listed under the 200 response: `X-Alphai-Rows` (data rows in the<br>file), `X-Alphai-Row-Cap` (your plan's cap), `X-Alphai-Truncated`<br>(`row_cap` — more rows exist, continue with the cursor;<br>`archive_horizon` — the walk reached your plan's archive depth;<br>`false` — the file holds everything the filters select) and<br>`X-Alphai-Next-Cursor` (present when there is more: the same token<br>a JSON page would have returned at that position, so you can<br>continue in either format).<br><br>Columns, in order: `uid`, `time_published`, `tickers`<br>(`\|`-joined), `title`, `url`, `category`, `relevance_score`,<br>`side`, `transaction_code`, `shares`, `avg_price_usd`,<br>`total_value_usd`, `is_10b5_1`, `insider_name`, `insider_title`,<br>`is_officer`, `is_director`, `is_ten_percent_owner`,<br>`transaction_date`, `filed_at`, `late_filing`, `summary` — the<br>JSON item's fields and its `insider` block flattened (event<br>columns are empty for a row without a block). RFC 4180 quoting,<br>LF line endings, UTF-8, timestamps in ISO 8601 UTC (`Z`),<br>booleans `true`/`false`, an empty cell for null, never the article<br>body. A free-text cell that begins with `=`, `+`, `-`, `@` or a<br>tab is prefixed with an apostrophe so it cannot run as a formula<br>when the file is opened in a spreadsheet.<br><br>Select the format with this parameter only: an `Accept: text/csv`<br>header on its own still returns JSON, and a client that sends<br>`Accept: application/json` together with `format=csv` gets 406.<br>With `sort=ingested` and no cursor the file holds the newest rows<br>(up to the cap) in ingest order and the cursor parks at the head,<br>like the JSON prime page; with a cursor it holds everything since<br>that position, with rows older than your archive horizon skipped<br>and reported as `archive_horizon`. |
+| <code>format?</code> | <code>[Format](src/models/format.ts)</code> | Response format. `json` (default) is the page described below.<br>`csv` streams the same feed as a file: one row per insider event,<br>the same filters (`symbol`, `min_relevance`, `is_10b5_1`,<br>`from_date`/`to_date`, `sort`, `cursor`), walked page by page on<br>the server up to your plan's **row cap** — Free 500, Basic 2 000,<br>Pro 10 000 rows per file — inside your plan's archive horizon<br>(30 / 90 / 180 days). `page_size` has no effect on CSV. One<br>request counts once against your rate limit, whatever the file's<br>length.<br><br>Where a JSON page past the horizon returns 403, the file stops at the horizon and the<br>response headers say so (`X-Alphai-Truncated: archive_horizon`).<br>Validation errors (a bad cursor, an inverted window, a window with<br>`sort=ingested`) are the same 400 JSON bodies as for `format=json`,<br>sent before any row.<br><br>Concurrent feed changes or a connection error can interrupt the<br>stream after headers are sent. Accept a file only after the stream<br>completes and the number of parsed CSV data rows matches<br>`X-Alphai-Rows`. Otherwise discard the partial file and retry the<br>original request; do not advance to `X-Alphai-Next-Cursor`.<br><br>Response: `Content-Type: text/csv; charset=utf-8`,<br>`Content-Disposition: attachment; filename="alphai-insider-<date>.csv"`,<br>`Cache-Control: private, no-store`, plus the `X-Alphai-*` headers<br>listed under the 200 response: `X-Alphai-Rows` (data rows in the<br>file), `X-Alphai-Row-Cap` (your plan's cap), `X-Alphai-Truncated`<br>(`row_cap` — more rows exist, continue with the cursor;<br>`archive_horizon` — the walk reached your plan's archive depth;<br>`false` — the file holds everything the filters select) and<br>`X-Alphai-Next-Cursor` (present when there is more: the same token<br>a JSON page would have returned at that position, so you can<br>continue in either format).<br><br>Columns, in order: `uid`, `time_published`, `tickers`<br>(`\|`-joined), `title`, `url`, `category`, `relevance_score`,<br>`side`, `transaction_code`, `shares`, `avg_price_usd`,<br>`total_value_usd`, `is_10b5_1`, `insider_name`, `insider_title`,<br>`is_officer`, `is_director`, `is_ten_percent_owner`,<br>`transaction_date`, `filed_at`, `late_filing`, `summary` — the<br>JSON item's fields and its `insider` block flattened (event<br>columns are empty for a row without a block). RFC 4180 quoting,<br>LF line endings, UTF-8, timestamps in ISO 8601 UTC (`Z`),<br>booleans `true`/`false`, an empty cell for null, never the article<br>body. A free-text cell that begins with `=`, `+`, `-`, `@` or a<br>tab is prefixed with an apostrophe so it cannot run as a formula<br>when the file is opened in a spreadsheet.<br><br>Select the format with this parameter only: an `Accept: text/csv`<br>header on its own still returns JSON, and a client that sends<br>`Accept: application/json` together with `format=csv` gets 406.<br>With `sort=ingested` and no cursor the file holds the newest rows<br>(up to the cap) in ingest order and the cursor parks at the head,<br>like the JSON prime page; with a cursor it holds everything since<br>that position, with rows older than your archive horizon skipped<br>and reported as `archive_horizon`.<br>**Default**: "json" |
 
 </dd>
 </dl>
@@ -953,7 +822,7 @@ if (result.ok) {
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;NewsPagination, News.GetApiNewsInsiderError&gt;</code>, with `result.value` of type <code>[NewsPagination](src/models/news-pagination.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+**Thrown**: <code>[AlphaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -1055,9 +924,9 @@ if (result.ok) {
 | <code>days?</code> | <code>number</code> | Lookback in days over `known_at`, `1`-`90`, default `30`. Deeper than your plan's archive horizon (Free 30, Basic 90) returns 403.<br>**Default**: 30 |
 | <code>minBuyers?</code> | <code>number</code> | Minimum headcount, `2`-`10`, default `2`: independent buyers for `open_market` / `holders_only` episodes, everyone who bought (`buyers_total`) for `plan_or_offering` ones, where by construction fewer than two buyers are independent.<br>**Default**: 2 |
 | <code>minUsd?</code> | <code>number</code> | Drop episodes whose `total_usd` is below this. An episode with an unknown total (`value_partial` with no priced fill) is kept, not dropped — a missing number is not a small one. |
-| <code>pattern?</code> | <code>[Pattern1GetApiNewsInsiderClusters](src/models/pattern1-get-api-news-insider-clusters.ts)</code> | `open_market` (default), `plan_or_offering`, `holders_only`, or `all`. Insiders taking a $70M IPO allocation is an event too; it is labeled, not hidden, when you ask for it. |
+| <code>pattern?</code> | <code>[PatternGetApiNewsInsiderClusters](src/models/pattern-get-api-news-insider-clusters.ts)</code> | `open_market` (default), `plan_or_offering`, `holders_only`, or `all`. Insiders taking a $70M IPO allocation is an event too; it is labeled, not hidden, when you ask for it.<br>**Default**: "open_market" |
 | <code>symbol?</code> | <code>string</code> | One ticker. A renamed company's current ticker also matches episodes tagged with its former ticker, and share-class siblings (GOOGL / GOOG) match each other. A delisted ticker still returns its episodes when named explicitly; the unfiltered list shows active listings only. `ticker` is accepted as an alias. |
-| <code>sort?</code> | <code>[Sort3GetApiNewsInsiderClusters](src/models/sort3-get-api-news-insider-clusters.ts)</code> | `recent` (default) — newest `known_at` first; `buyers` — most independent buyers first, ties by value; `value` — largest `total_usd` first, unknown totals last. Cursors are sort-specific. |
+| <code>sort?</code> | <code>[SortGetApiNewsInsiderClusters](src/models/sort-get-api-news-insider-clusters.ts)</code> | `recent` (default) — newest `known_at` first; `buyers` — most independent buyers first, ties by value; `value` — largest `total_usd` first, unknown totals last. Cursors are sort-specific.<br>**Default**: "recent" |
 | <code>cursor?</code> | <code>string</code> | Opaque cursor from a prior response's `next_cursor`, with the same `sort`. Omit for the first page. |
 | <code>pageSize?</code> | <code>number</code> | Items per page, default `10`; `1`-`20` on every tier, `21`-`50` with a Pro key. `limit` is accepted as an alias.<br>**Default**: 10 |
 
@@ -1079,7 +948,7 @@ if (result.ok) {
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;InsiderClustersPage, News.GetApiNewsInsiderClustersError&gt;</code>, with `result.value` of type <code>[InsiderClustersPage](src/models/insider-clusters-page.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+**Thrown**: <code>[AlphaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -1176,7 +1045,7 @@ if (result.ok) {
 | <code>category?</code> | <code>string</code> | Narrow to a subset of the macro categories, comma-separated. Values outside `macro_economy`/`commodities`/`geopolitics` return 400 (the full category filter lives on `/api/news/`). |
 | <code>minRelevance?</code> | <code>number</code> | Override the default ≥4 threshold. On release days the release itself scores 7-9, so `min_relevance=7` keeps roughly "the events" and drops the commentary.<br>**Default**: 4 |
 | <code>pageSize?</code> | <code>number</code> | Items per page, default `10`. Any value from `1` to `20` is accepted on every tier; `21`-`50` requires a Pro key. A value outside `1`-`50`, or an over-`20` page without a Pro key, returns 400. `limit` is accepted as an alias.<br>**Default**: 10 |
-| <code>sort?</code> | <code>[Sort1GetApiNewsMacro](src/models/sort1-get-api-news-macro.ts)</code> | `published` (default) is the reverse-chronological feed. `ingested` is delta-polling mode, with the same contract as on `/api/news/`. Cursors are mode-specific: a cursor is only valid with the sort mode that issued it (a mismatch returns 400). |
+| <code>sort?</code> | <code>[SortIngested](src/models/sort-ingested.ts)</code> | `published` (default) is the reverse-chronological feed. `ingested` is delta-polling mode, with the same contract as on `/api/news/`. Cursors are mode-specific: a cursor is only valid with the sort mode that issued it (a mismatch returns 400).<br>**Default**: "published" |
 | <code>fromDate?</code> | <code>Date</code> (date-time) | Inclusive lower bound on `time_published`, exactly as on `/api/news/`: ISO-8601, a value without a timezone is read as UTC, a bare date (`2026-09-16`) means that day's midnight. "What did the tape say after the decision" is `from_date=<decision day>` plus `min_relevance=7`. Subject to your plan's archive horizon (403 on the first page, see the `403` response) and refused with `sort=ingested` (400). |
 | <code>toDate?</code> | <code>Date</code> (date-time) | Inclusive upper bound on `time_published`, same format as `from_date`. A bare date covers the WHOLE day, so `from_date=2026-09-16&to_date=2026-09-16` returns that day. `from_date` later than `to_date` returns 400. |
 
@@ -1198,7 +1067,7 @@ if (result.ok) {
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;NewsPagination, News.GetApiNewsMacroError&gt;</code>, with `result.value` of type <code>[NewsPagination](src/models/news-pagination.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+**Thrown**: <code>[AlphaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -1314,7 +1183,7 @@ if (result.ok) {
 | <code>item?</code> | <code>string</code> | 8-K item code, e.g. `5.02`: only 8-K filings carrying that item (any item of the filing). Implies `source_type=sec_form8k`; next to any other `source_type` it returns 400. |
 | <code>minRelevance?</code> | <code>number</code> | Override the default ≥4 threshold.<br>**Default**: 4 |
 | <code>pageSize?</code> | <code>number</code> | Items per page, default `10`; `1`-`20` on every tier, up to `50` on a Pro key (`limit` is an alias).<br>**Default**: 10 |
-| <code>collapse?</code> | <code>[CollapseGetApiNewsSearch](src/models/collapse-get-api-news-search.ts)</code> | `story` collapses coverage of one event to its best-ranked article, with `story_id`, `sources_count` and `sources` on each item. |
+| <code>collapse?</code> | <code>[Collapse](src/models/collapse.ts)</code> | `story` collapses coverage of one event to its best-ranked article, with `story_id`, `sources_count` and `sources` on each item. |
 | <code>collapseStories?</code> | <code>boolean</code> | Boolean alias: `true` is equivalent to `collapse=story`; `false` leaves articles ungrouped. Send either spelling, not both (400).<br>**Default**: false |
 | <code>fromDate?</code> | <code>Date</code> (date-time) | Inclusive lower bound on `time_published` (ISO-8601, UTC when naive; a bare date is that day's midnight). Past your archive horizon → 403. |
 | <code>toDate?</code> | <code>Date</code> (date-time) | Inclusive upper bound on `time_published`; a bare date covers its whole day. |
@@ -1337,7 +1206,7 @@ if (result.ok) {
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;NewsSearchPage, News.GetApiNewsSearchError&gt;</code>, with `result.value` of type <code>[NewsSearchPage](src/models/news-search-page.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+**Thrown**: <code>[AlphaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -1413,721 +1282,7 @@ if (result.ok) {
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;RichNewsArticle[], News.GetApiNewsTrendingError&gt;</code>, with `result.value` of type <code>[RichNewsArticle](src/models/rich-news-article.ts)[]</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
-
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-</details>
-
-## OAuth
-
-> Source: [OAuth](src/resources/oauth.ts)
-
-<details>
-<summary><code>internalListUserGrantsOauthInternalUsersUserIdGrantsGet(request: OAuth.InternalListUserGrantsOauthInternalUsersUserIdGrantsGetRequest, options?: RequestOptions): ApiPromise&lt;unknown, OAuth.InternalListUserGrantsOauthInternalUsersUserIdGrantsGetError&gt;</code></summary>
-
-<dl>
-<dd>
-
-### Direct Usage
-
-<dl>
-<dd>
-
-```ts
-try {
-  const response = await client.oAuth.internalListUserGrantsOauthInternalUsersUserIdGrantsGet({ userId: 1 });
-  // TODO: Handle 'response' of type unknown
-} catch (err) {
-  // TODO: Handle 'err' of type OAuth.InternalListUserGrantsOauthInternalUsersUserIdGrantsGetError, discriminated with 'err.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Usage as ApiResult
-
-<dl>
-<dd>
-
-```ts
-const result = await client.oAuth
-  .internalListUserGrantsOauthInternalUsersUserIdGrantsGet({ userId: 1 })
-  .asApiResult();
-// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
-if (result.ok) {
-  // TODO: Use 'result.value' of type unknown
-} else {
-  // TODO: Handle 'result', discriminated with 'result.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Parameters
-
-<dl>
-<dd>
-
-| Name | Type | Description |
-| --- | --- | --- |
-| <code>userId</code> | <code>number</code> | - |
-| <code>xInternalTs?</code> | <code>string</code> | - |
-| <code>xInternalSig?</code> | <code>string</code> | - |
-
-</dd>
-</dl>
-
-### Response
-
-<dl>
-<dd>
-
-**Direct**: `await client.oAuth.internalListUserGrantsOauthInternalUsersUserIdGrantsGet(request)`
-
-- **OnSuccess**: <code>unknown</code>
-- **OnError**: throws <code>[OAuth.InternalListUserGrantsOauthInternalUsersUserIdGrantsGetError](src/resources/oauth.ts)</code>, with `err.payload` discriminated on `kind`
-
-**As ApiResult**: `await client.oAuth.internalListUserGrantsOauthInternalUsersUserIdGrantsGet(request).asApiResult()`
-
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;unknown, OAuth.InternalListUserGrantsOauthInternalUsersUserIdGrantsGetError&gt;</code>, with `result.value` of type <code>unknown</code>
-- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
-
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
-
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-</details>
-
-<details>
-<summary><code>internalRevokeUserGrantOauthInternalUsersUserIdGrantsClientIdDelete(request: OAuth.InternalRevokeUserGrantOauthInternalUsersUserIdGrantsClientIdDeleteRequest, options?: RequestOptions): ApiPromise&lt;unknown, OAuth.InternalRevokeUserGrantOauthInternalUsersUserIdGrantsClientIdDeleteError&gt;</code></summary>
-
-<dl>
-<dd>
-
-### Direct Usage
-
-<dl>
-<dd>
-
-```ts
-try {
-  const response = await client.oAuth.internalRevokeUserGrantOauthInternalUsersUserIdGrantsClientIdDelete({
-    userId: 1,
-    clientId: "some example string",
-  });
-  // TODO: Handle 'response' of type unknown
-} catch (err) {
-  // TODO: Handle 'err' of type OAuth.InternalRevokeUserGrantOauthInternalUsersUserIdGrantsClientIdDeleteError, discriminated with 'err.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Usage as ApiResult
-
-<dl>
-<dd>
-
-```ts
-const result = await client.oAuth
-  .internalRevokeUserGrantOauthInternalUsersUserIdGrantsClientIdDelete({
-    userId: 1,
-    clientId: "some example string",
-  })
-  .asApiResult();
-// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
-if (result.ok) {
-  // TODO: Use 'result.value' of type unknown
-} else {
-  // TODO: Handle 'result', discriminated with 'result.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Parameters
-
-<dl>
-<dd>
-
-| Name | Type | Description |
-| --- | --- | --- |
-| <code>userId</code> | <code>number</code> | - |
-| <code>clientId</code> | <code>string</code> | - |
-| <code>xInternalTs?</code> | <code>string</code> | - |
-| <code>xInternalSig?</code> | <code>string</code> | - |
-
-</dd>
-</dl>
-
-### Response
-
-<dl>
-<dd>
-
-**Direct**: `await client.oAuth.internalRevokeUserGrantOauthInternalUsersUserIdGrantsClientIdDelete(request)`
-
-- **OnSuccess**: <code>unknown</code>
-- **OnError**: throws <code>[OAuth.InternalRevokeUserGrantOauthInternalUsersUserIdGrantsClientIdDeleteError](src/resources/oauth.ts)</code>, with `err.payload` discriminated on `kind`
-
-**As ApiResult**: `await client.oAuth.internalRevokeUserGrantOauthInternalUsersUserIdGrantsClientIdDelete(request).asApiResult()`
-
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;unknown, OAuth.InternalRevokeUserGrantOauthInternalUsersUserIdGrantsClientIdDeleteError&gt;</code>, with `result.value` of type <code>unknown</code>
-- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
-
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
-
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-</details>
-
-<details>
-<summary><code>oauthAuthorizeConsentOauthAuthorizeConsentPost(request: OAuth.OauthAuthorizeConsentOauthAuthorizeConsentPostRequest, options?: RequestOptions): ApiPromise&lt;unknown, OAuth.OauthAuthorizeConsentOauthAuthorizeConsentPostError&gt;</code></summary>
-
-<dl>
-<dd>
-
-### Direct Usage
-
-<dl>
-<dd>
-
-```ts
-try {
-  const response = await client.oAuth.oauthAuthorizeConsentOauthAuthorizeConsentPost({
-    contentType: ContentType.ApplicationXWwwFormUrlencoded,
-    intent: "some example string",
-    csrf: "some example string",
-    decision: "some example string",
-  });
-  // TODO: Handle 'response' of type unknown
-} catch (err) {
-  // TODO: Handle 'err' of type OAuth.OauthAuthorizeConsentOauthAuthorizeConsentPostError, discriminated with 'err.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Usage as ApiResult
-
-<dl>
-<dd>
-
-```ts
-const result = await client.oAuth
-  .oauthAuthorizeConsentOauthAuthorizeConsentPost({
-    contentType: ContentType.ApplicationXWwwFormUrlencoded,
-    intent: "some example string",
-    csrf: "some example string",
-    decision: "some example string",
-  })
-  .asApiResult();
-// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
-if (result.ok) {
-  // TODO: Use 'result.value' of type unknown
-} else {
-  // TODO: Handle 'result', discriminated with 'result.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Parameters
-
-<dl>
-<dd>
-
-| Name | Type | Description |
-| --- | --- | --- |
-| <code>contentType</code> | <code>[ContentType](src/models/content-type.ts)</code> | - |
-| <code>intent</code> | <code>string</code> | - |
-| <code>csrf</code> | <code>string</code> | - |
-| <code>decision</code> | <code>string</code> | - |
-
-</dd>
-</dl>
-
-### Response
-
-<dl>
-<dd>
-
-**Direct**: `await client.oAuth.oauthAuthorizeConsentOauthAuthorizeConsentPost(request)`
-
-- **OnSuccess**: <code>unknown</code>
-- **OnError**: throws <code>[OAuth.OauthAuthorizeConsentOauthAuthorizeConsentPostError](src/resources/oauth.ts)</code>, with `err.payload` discriminated on `kind`
-
-**As ApiResult**: `await client.oAuth.oauthAuthorizeConsentOauthAuthorizeConsentPost(request).asApiResult()`
-
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;unknown, OAuth.OauthAuthorizeConsentOauthAuthorizeConsentPostError&gt;</code>, with `result.value` of type <code>unknown</code>
-- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
-
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
-
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-</details>
-
-<details>
-<summary><code>oauthAuthorizeOauthAuthorizeGet(request: OAuth.OauthAuthorizeOauthAuthorizeGetRequest, options?: RequestOptions): ApiPromise&lt;unknown, OAuth.OauthAuthorizeOauthAuthorizeGetError&gt;</code></summary>
-
-<dl>
-<dd>
-
-### Direct Usage
-
-<dl>
-<dd>
-
-```ts
-try {
-  const response = await client.oAuth.oauthAuthorizeOauthAuthorizeGet({
-    responseType: "some example string",
-    clientId: "some example string",
-    redirectUri: "some example string",
-    codeChallenge: "some example string",
-    codeChallengeMethod: "some example string",
-  });
-  // TODO: Handle 'response' of type unknown
-} catch (err) {
-  // TODO: Handle 'err' of type OAuth.OauthAuthorizeOauthAuthorizeGetError, discriminated with 'err.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Usage as ApiResult
-
-<dl>
-<dd>
-
-```ts
-const result = await client.oAuth
-  .oauthAuthorizeOauthAuthorizeGet({
-    responseType: "some example string",
-    clientId: "some example string",
-    redirectUri: "some example string",
-    codeChallenge: "some example string",
-    codeChallengeMethod: "some example string",
-  })
-  .asApiResult();
-// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
-if (result.ok) {
-  // TODO: Use 'result.value' of type unknown
-} else {
-  // TODO: Handle 'result', discriminated with 'result.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Parameters
-
-<dl>
-<dd>
-
-| Name | Type | Description |
-| --- | --- | --- |
-| <code>responseType</code> | <code>string</code> | - |
-| <code>clientId</code> | <code>string</code> | - |
-| <code>redirectUri</code> | <code>string</code> | - |
-| <code>codeChallenge</code> | <code>string</code> | - |
-| <code>codeChallengeMethod</code> | <code>string</code> | - |
-| <code>scope?</code> | <code>string</code> | -<br>**Default**: "tools.read" |
-| <code>state?</code> | <code>string</code> | - |
-| <code>handoff?</code> | <code>string</code> | - |
-
-</dd>
-</dl>
-
-### Response
-
-<dl>
-<dd>
-
-**Direct**: `await client.oAuth.oauthAuthorizeOauthAuthorizeGet(request)`
-
-- **OnSuccess**: <code>unknown</code>
-- **OnError**: throws <code>[OAuth.OauthAuthorizeOauthAuthorizeGetError](src/resources/oauth.ts)</code>, with `err.payload` discriminated on `kind`
-
-**As ApiResult**: `await client.oAuth.oauthAuthorizeOauthAuthorizeGet(request).asApiResult()`
-
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;unknown, OAuth.OauthAuthorizeOauthAuthorizeGetError&gt;</code>, with `result.value` of type <code>unknown</code>
-- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
-
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
-
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-</details>
-
-<details>
-<summary><code>oauthIntrospectOauthIntrospectPost(request: OAuth.OauthIntrospectOauthIntrospectPostRequest, options?: RequestOptions): ApiPromise&lt;unknown, OAuth.OauthIntrospectOauthIntrospectPostError&gt;</code></summary>
-
-<dl>
-<dd>
-
-### Description
-
-<dl>
-<dd>
-
-RFC 7662 introspection — INTERNAL ONLY.
-
-Per RFC 7662 §2.1 this endpoint must authenticate the caller. We require
-an HMAC over ``f'{ts}:{token}'`` using ``MCP_BACKEND_SHARED_SECRET`` in
-headers ``X-Internal-Sig`` + ``X-Internal-Ts``. Public OAuth clients are
-expected to use the JWT directly (audience/issuer validation gives them
-everything they need); this endpoint exists for the backend's own use.
-
-</dd>
-</dl>
-
-### Direct Usage
-
-<dl>
-<dd>
-
-```ts
-try {
-  const response = await client.oAuth.oauthIntrospectOauthIntrospectPost({
-    contentType: ContentType.ApplicationXWwwFormUrlencoded,
-    token: "some example string",
-  });
-  // TODO: Handle 'response' of type unknown
-} catch (err) {
-  // TODO: Handle 'err' of type OAuth.OauthIntrospectOauthIntrospectPostError, discriminated with 'err.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Usage as ApiResult
-
-<dl>
-<dd>
-
-```ts
-const result = await client.oAuth
-  .oauthIntrospectOauthIntrospectPost({
-    contentType: ContentType.ApplicationXWwwFormUrlencoded,
-    token: "some example string",
-  })
-  .asApiResult();
-// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
-if (result.ok) {
-  // TODO: Use 'result.value' of type unknown
-} else {
-  // TODO: Handle 'result', discriminated with 'result.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Parameters
-
-<dl>
-<dd>
-
-| Name | Type | Description |
-| --- | --- | --- |
-| <code>contentType</code> | <code>[ContentType](src/models/content-type.ts)</code> | - |
-| <code>xInternalTs?</code> | <code>string</code> | - |
-| <code>xInternalSig?</code> | <code>string</code> | - |
-| <code>token</code> | <code>string</code> | - |
-
-</dd>
-</dl>
-
-### Response
-
-<dl>
-<dd>
-
-**Direct**: `await client.oAuth.oauthIntrospectOauthIntrospectPost(request)`
-
-- **OnSuccess**: <code>unknown</code>
-- **OnError**: throws <code>[OAuth.OauthIntrospectOauthIntrospectPostError](src/resources/oauth.ts)</code>, with `err.payload` discriminated on `kind`
-
-**As ApiResult**: `await client.oAuth.oauthIntrospectOauthIntrospectPost(request).asApiResult()`
-
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;unknown, OAuth.OauthIntrospectOauthIntrospectPostError&gt;</code>, with `result.value` of type <code>unknown</code>
-- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
-
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
-
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-</details>
-
-<details>
-<summary><code>oauthRegisterOauthRegisterPost(options?: RequestOptions): ApiPromise&lt;unknown, ApiError&gt;</code></summary>
-
-<dl>
-<dd>
-
-### Direct Usage
-
-<dl>
-<dd>
-
-```ts
-try {
-  const response = await client.oAuth.oauthRegisterOauthRegisterPost();
-  // TODO: Handle 'response' of type unknown
-} catch (err) {
-  // TODO: Handle 'err' of type ApiError, where 'err.payload' is always the Undeclared arm
-}
-```
-
-</dd>
-</dl>
-
-### Usage as ApiResult
-
-<dl>
-<dd>
-
-```ts
-const result = await client.oAuth.oauthRegisterOauthRegisterPost().asApiResult();
-// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
-if (result.ok) {
-  // TODO: Use 'result.value' of type unknown
-} else {
-  // TODO: Handle 'result', where 'result.payload' is always the Undeclared arm
-}
-```
-
-</dd>
-</dl>
-
-### Response
-
-<dl>
-<dd>
-
-**Direct**: `await client.oAuth.oauthRegisterOauthRegisterPost()`
-
-- **OnSuccess**: <code>unknown</code>
-- **OnError**: throws <code>[ApiError](src/core/api-error.ts)</code>, with `err.payload` always the <code>[Undeclared](src/core/api-error.ts)</code> arm
-
-**As ApiResult**: `await client.oAuth.oauthRegisterOauthRegisterPost().asApiResult()`
-
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;unknown, ApiError&gt;</code>, with `result.value` of type <code>unknown</code>
-- **OnError**: `result.payload` always the <code>[Undeclared](src/core/api-error.ts)</code> arm, with `result.message`
-
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
-
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-</details>
-
-<details>
-<summary><code>oauthRevokeOauthRevokePost(request: OAuth.OauthRevokeOauthRevokePostRequest, options?: RequestOptions): ApiPromise&lt;unknown, OAuth.OauthRevokeOauthRevokePostError&gt;</code></summary>
-
-<dl>
-<dd>
-
-### Direct Usage
-
-<dl>
-<dd>
-
-```ts
-try {
-  const response = await client.oAuth.oauthRevokeOauthRevokePost({
-    contentType: ContentType.ApplicationXWwwFormUrlencoded,
-    token: "some example string",
-  });
-  // TODO: Handle 'response' of type unknown
-} catch (err) {
-  // TODO: Handle 'err' of type OAuth.OauthRevokeOauthRevokePostError, discriminated with 'err.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Usage as ApiResult
-
-<dl>
-<dd>
-
-```ts
-const result = await client.oAuth
-  .oauthRevokeOauthRevokePost({
-    contentType: ContentType.ApplicationXWwwFormUrlencoded,
-    token: "some example string",
-  })
-  .asApiResult();
-// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
-if (result.ok) {
-  // TODO: Use 'result.value' of type unknown
-} else {
-  // TODO: Handle 'result', discriminated with 'result.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Parameters
-
-<dl>
-<dd>
-
-| Name | Type | Description |
-| --- | --- | --- |
-| <code>contentType</code> | <code>[ContentType](src/models/content-type.ts)</code> | - |
-| <code>token</code> | <code>string</code> | - |
-| <code>clientId?</code> | <code>string</code> | - |
-
-</dd>
-</dl>
-
-### Response
-
-<dl>
-<dd>
-
-**Direct**: `await client.oAuth.oauthRevokeOauthRevokePost(request)`
-
-- **OnSuccess**: <code>unknown</code>
-- **OnError**: throws <code>[OAuth.OauthRevokeOauthRevokePostError](src/resources/oauth.ts)</code>, with `err.payload` discriminated on `kind`
-
-**As ApiResult**: `await client.oAuth.oauthRevokeOauthRevokePost(request).asApiResult()`
-
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;unknown, OAuth.OauthRevokeOauthRevokePostError&gt;</code>, with `result.value` of type <code>unknown</code>
-- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
-
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
-
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-</details>
-
-<details>
-<summary><code>oauthTokenOauthTokenPost(request: OAuth.OauthTokenOauthTokenPostRequest, options?: RequestOptions): ApiPromise&lt;unknown, OAuth.OauthTokenOauthTokenPostError&gt;</code></summary>
-
-<dl>
-<dd>
-
-### Direct Usage
-
-<dl>
-<dd>
-
-```ts
-try {
-  const response = await client.oAuth.oauthTokenOauthTokenPost({
-    contentType: ContentType.ApplicationXWwwFormUrlencoded,
-  });
-  // TODO: Handle 'response' of type unknown
-} catch (err) {
-  // TODO: Handle 'err' of type OAuth.OauthTokenOauthTokenPostError, discriminated with 'err.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Usage as ApiResult
-
-<dl>
-<dd>
-
-```ts
-const result = await client.oAuth
-  .oauthTokenOauthTokenPost({ contentType: ContentType.ApplicationXWwwFormUrlencoded })
-  .asApiResult();
-// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
-if (result.ok) {
-  // TODO: Use 'result.value' of type unknown
-} else {
-  // TODO: Handle 'result', discriminated with 'result.payload.kind'
-}
-```
-
-</dd>
-</dl>
-
-### Parameters
-
-<dl>
-<dd>
-
-| Name | Type | Description |
-| --- | --- | --- |
-| <code>contentType</code> | <code>[ContentType](src/models/content-type.ts)</code> | - |
-| <code>grantType?</code> | <code>string</code> | - |
-| <code>code?</code> | <code>string</code> | - |
-| <code>codeVerifier?</code> | <code>string</code> | - |
-| <code>redirectUri?</code> | <code>string</code> | - |
-| <code>refreshToken?</code> | <code>string</code> | - |
-| <code>clientId?</code> | <code>string</code> | - |
-
-</dd>
-</dl>
-
-### Response
-
-<dl>
-<dd>
-
-**Direct**: `await client.oAuth.oauthTokenOauthTokenPost(request)`
-
-- **OnSuccess**: <code>unknown</code>
-- **OnError**: throws <code>[OAuth.OauthTokenOauthTokenPostError](src/resources/oauth.ts)</code>, with `err.payload` discriminated on `kind`
-
-**As ApiResult**: `await client.oAuth.oauthTokenOauthTokenPost(request).asApiResult()`
-
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;unknown, OAuth.OauthTokenOauthTokenPostError&gt;</code>, with `result.value` of type <code>unknown</code>
-- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
-
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+**Thrown**: <code>[AlphaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -2199,16 +1354,16 @@ if (result.ok) {
 
 | Name | Type | Description |
 | --- | --- | --- |
-| <code>window?</code> | <code>[WindowGetRadarSnapshot](src/models/window-get-radar-snapshot.ts)</code> | Window ending at as_of, not at wall-clock now. |
-| <code>scope?</code> | <code>[ScopeGetRadarSnapshot](src/models/scope-get-radar-snapshot.ts)</code> | market scans all tickers without a tier ticker cap. watchlist requires authentication and reads only the caller's existing saved symbols, matched exactly. An empty list returns no results. Existing watchlist entitlements apply (default Free 10, Basic/Pro unlimited); no separate Radar allowance. |
-| <code>market?</code> | <code>[MarketGetRadarSnapshot](src/models/market-get-radar-snapshot.ts)</code> | Filter within the selected scope; international includes all intl:* markets. |
+| <code>window?</code> | <code>[Window](src/models/window.ts)</code> | Window ending at as_of, not at wall-clock now.<br>**Default**: "24h" |
+| <code>scope?</code> | <code>[Scope](src/models/scope.ts)</code> | market scans all tickers without a tier ticker cap. watchlist requires authentication and reads only the caller's existing saved symbols, matched exactly. An empty list returns no results. Existing watchlist entitlements apply (default Free 10, Basic/Pro unlimited); no separate Radar allowance.<br>**Default**: "market" |
+| <code>market?</code> | <code>[Market](src/models/market.ts)</code> | Filter within the selected scope; international includes all intl:* markets.<br>**Default**: "all" |
 | <code>ticker?</code> | <code>string</code> | One exact ticker, case-insensitive. No alias expansion. Mutually exclusive with tickers. |
 | <code>tickers?</code> | <code>string</code> | Comma-separated exact symbols, case-insensitive. No tier ticker cap; request text is bounded to 16384 characters. Applied within scope, so it never bypasses watchlist ownership. |
 | <code>search?</code> | <code>string</code> | Case-insensitive ticker substring for interactive search. Separate from exact ticker selection. |
-| <code>sort?</code> | <code>[Sort2GetRadarSnapshot](src/models/sort2-get-radar-snapshot.ts)</code> | score, stories (total), model_stories, sentiment or sentiment_change (current minus prior window). Missing values last; ties use total story count then ticker. |
-| <code>order?</code> | <code>[OrderGetRadarSnapshot](src/models/order-get-radar-snapshot.ts)</code> | asc or desc (default). Missing metrics always remain last. |
-| <code>sentiment?</code> | <code>[Sentiment1GetRadarSnapshot](src/models/sentiment1-get-radar-snapshot.ts)</code> | all, positive (>0.15), negative (<-0.15), mixed (inclusive -0.15 through 0.15). Null metrics match only all. |
-| <code>minZ?</code> | <code>number</code> | Minimum descriptive activity score, not a confirmed candidate filter. |
+| <code>sort?</code> | <code>[SortAlphAiRestRadarApi](src/models/sort-alph-ai-rest-radar-api.ts)</code> | score, stories (total), model_stories, sentiment or sentiment_change (current minus prior window). Missing values last; ties use total story count then ticker.<br>**Default**: "score" |
+| <code>order?</code> | <code>[Order](src/models/order.ts)</code> | asc or desc (default). Missing metrics always remain last.<br>**Default**: "desc" |
+| <code>sentiment?</code> | <code>[SentimentAlphAiRestRadarApi](src/models/sentiment-alph-ai-rest-radar-api.ts)</code> | all, positive (>0.15), negative (<-0.15), mixed (inclusive -0.15 through 0.15). Null metrics match only all.<br>**Default**: "all" |
+| <code>minZ?</code> | <code>[MinZ](src/models/unions/min-z.ts)</code> | Minimum descriptive activity score, not a confirmed candidate filter. |
 | <code>limit?</code> | <code>number</code> | Page size only, never a tier ticker cap. Follow next_cursor with the same filters and page size.<br>**Default**: 50 |
 | <code>offset?</code> | <code>number</code> | Legacy zero-based pagination without snapshot pinning. Prefer cursor; cannot combine a nonzero offset with cursor.<br>**Default**: 0 |
 | <code>cursor?</code> | <code>string</code> | Opaque signed next_cursor or previous_cursor. Pins the complete snapshot, filters, tier and watchlist membership/owner. A changed context, removed snapshot or replaced content returns 409; restart without cursor. Never edit the token. |
@@ -2231,7 +1386,7 @@ if (result.ok) {
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;SnapshotPreviewDto, Radar.GetRadarSnapshotError&gt;</code>, with `result.value` of type <code>[SnapshotPreviewDto](src/models/snapshot-preview-dto.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+**Thrown**: <code>[AlphaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -2335,7 +1490,7 @@ if (result.ok) {
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;StoriesPage, Stories.GetApiStoriesError&gt;</code>, with `result.value` of type <code>[StoriesPage](src/models/stories-page.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+**Thrown**: <code>[AlphaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -2346,7 +1501,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getApiStoriesByStoryId(request: Stories.GetApiStoriesByStoryIdRequest, options?: RequestOptions): ApiPromise&lt;ApiStoriesResponse, Stories.GetApiStoriesByStoryIdError&gt;</code></summary>
+<summary><code>getApiStoriesByStoryId(request: Stories.GetApiStoriesByStoryIdRequest, options?: RequestOptions): ApiPromise&lt;StoryLookup, Stories.GetApiStoriesByStoryIdError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -2401,7 +1556,7 @@ publishers.
 ```ts
 try {
   const response = await client.stories.getApiStoriesByStoryId({ storyId: "some example string" });
-  // TODO: Handle 'response' of type ApiStoriesResponse
+  // TODO: Handle 'response' of type StoryLookup
 } catch (err) {
   // TODO: Handle 'err' of type Stories.GetApiStoriesByStoryIdError, discriminated with 'err.payload.kind'
 }
@@ -2419,7 +1574,7 @@ try {
 const result = await client.stories.getApiStoriesByStoryId({ storyId: "some example string" }).asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type ApiStoriesResponse
+  // TODO: Use 'result.value' of type StoryLookup
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -2447,15 +1602,15 @@ if (result.ok) {
 
 **Direct**: `await client.stories.getApiStoriesByStoryId(request)`
 
-- **OnSuccess**: <code>[ApiStoriesResponse](src/models/api-stories-response.ts)</code>
+- **OnSuccess**: <code>[StoryLookup](src/models/story-lookup.ts)</code>
 - **OnError**: throws <code>[Stories.GetApiStoriesByStoryIdError](src/resources/stories.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.stories.getApiStoriesByStoryId(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiStoriesResponse, Stories.GetApiStoriesByStoryIdError&gt;</code>, with `result.value` of type <code>[ApiStoriesResponse](src/models/api-stories-response.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;StoryLookup, Stories.GetApiStoriesByStoryIdError&gt;</code>, with `result.value` of type <code>[StoryLookup](src/models/story-lookup.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+**Thrown**: <code>[AlphaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -2556,7 +1711,7 @@ if (result.ok) {
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;StoryMaterials, Stories.GetApiStoriesByStoryIdMaterialsError&gt;</code>, with `result.value` of type <code>[StoryMaterials](src/models/story-materials.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+**Thrown**: <code>[AlphaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -2645,7 +1800,7 @@ if (result.ok) {
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;TopStories, Stories.GetApiStoriesTopError&gt;</code>, with `result.value` of type <code>[TopStories](src/models/top-stories.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+**Thrown**: <code>[AlphaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -2739,7 +1894,7 @@ if (result.ok) {
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;Symbol[], Symbols.GetApiSymbolsError&gt;</code>, with `result.value` of type <code>[Symbol](src/models/symbol.ts)[]</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+**Thrown**: <code>[AlphaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -2817,7 +1972,7 @@ if (result.ok) {
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;Symbol, Symbols.GetApiSymbolsByTickerError&gt;</code>, with `result.value` of type <code>[Symbol](src/models/symbol.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+**Thrown**: <code>[AlphaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -2924,7 +2079,7 @@ if (result.ok) {
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;TickerEarningsHistory, Symbols.GetApiSymbolsByTickerEarningsError&gt;</code>, with `result.value` of type <code>[TickerEarningsHistory](src/models/ticker-earnings-history.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+**Thrown**: <code>[AlphaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -2935,7 +2090,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getApiSymbolsByTickerEarningsLatest(request: Symbols.GetApiSymbolsByTickerEarningsLatestRequest, options?: RequestOptions): ApiPromise&lt;ApiSymbolsEarningsLatestResponse, Symbols.GetApiSymbolsByTickerEarningsLatestError&gt;</code></summary>
+<summary><code>getApiSymbolsByTickerEarningsLatest(request: Symbols.GetApiSymbolsByTickerEarningsLatestRequest, options?: RequestOptions): ApiPromise&lt;LatestEarningsPointer, Symbols.GetApiSymbolsByTickerEarningsLatestError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -2964,7 +2119,7 @@ try {
   const response = await client.symbols.getApiSymbolsByTickerEarningsLatest({
     ticker: "some example string",
   });
-  // TODO: Handle 'response' of type ApiSymbolsEarningsLatestResponse
+  // TODO: Handle 'response' of type LatestEarningsPointer
 } catch (err) {
   // TODO: Handle 'err' of type Symbols.GetApiSymbolsByTickerEarningsLatestError, discriminated with 'err.payload.kind'
 }
@@ -2984,7 +2139,7 @@ const result = await client.symbols
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type ApiSymbolsEarningsLatestResponse
+  // TODO: Use 'result.value' of type LatestEarningsPointer
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -3012,15 +2167,15 @@ if (result.ok) {
 
 **Direct**: `await client.symbols.getApiSymbolsByTickerEarningsLatest(request)`
 
-- **OnSuccess**: <code>[ApiSymbolsEarningsLatestResponse](src/models/api-symbols-earnings-latest-response.ts)</code>
+- **OnSuccess**: <code>[LatestEarningsPointer](src/models/latest-earnings-pointer.ts)</code>
 - **OnError**: throws <code>[Symbols.GetApiSymbolsByTickerEarningsLatestError](src/resources/symbols.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.symbols.getApiSymbolsByTickerEarningsLatest(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiSymbolsEarningsLatestResponse, Symbols.GetApiSymbolsByTickerEarningsLatestError&gt;</code>, with `result.value` of type <code>[ApiSymbolsEarningsLatestResponse](src/models/api-symbols-earnings-latest-response.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;LatestEarningsPointer, Symbols.GetApiSymbolsByTickerEarningsLatestError&gt;</code>, with `result.value` of type <code>[LatestEarningsPointer](src/models/latest-earnings-pointer.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+**Thrown**: <code>[AlphaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -3115,7 +2270,7 @@ if (result.ok) {
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;TickerInsiderSummary, Symbols.GetApiSymbolsByTickerInsiderSummaryError&gt;</code>, with `result.value` of type <code>[TickerInsiderSummary](src/models/ticker-insider-summary.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+**Thrown**: <code>[AlphaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -3208,7 +2363,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>ticker</code> | <code>string</code> | Accepts the same ticker forms as the symbol detail endpoint: bare crypto names resolve to their `<SYM>-USD` listing, and delisted or renamed symbols stay addressable. Crypto and foreign listings have no Form 4 flow, so they return empty history. |
-| <code>side?</code> | <code>[Side2GetApiSymbolsByTickerInsiderTrades](src/models/side2-get-api-symbols-by-ticker-insider-trades.ts)</code> | Filters the paginated `events` list only; the first page's aggregates always cover both sides. |
+| <code>side?</code> | <code>[SideGetApiSymbolsByTickerInsiderTrades](src/models/side-get-api-symbols-by-ticker-insider-trades.ts)</code> | Filters the paginated `events` list only; the first page's aggregates always cover both sides.<br>**Default**: "all" |
 | <code>cursor?</code> | <code>string</code> | Opaque keyset cursor from a prior response's `next_cursor`. Omit it for the newest page, the only one carrying the aggregates. |
 | <code>pageSize?</code> | <code>number</code> | Events per page. Not tier-gated: every tier may request up to 200, so one request can load a chart's whole working set. `limit` is accepted as an alias.<br>**Default**: 20 |
 
@@ -3230,7 +2385,7 @@ if (result.ok) {
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;TickerInsiderTrades, Symbols.GetApiSymbolsByTickerInsiderTradesError&gt;</code>, with `result.value` of type <code>[TickerInsiderTrades](src/models/ticker-insider-trades.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+**Thrown**: <code>[AlphaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -3323,7 +2478,7 @@ if (result.ok) {
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;SymbolPeers, Symbols.GetApiSymbolsByTickerPeersError&gt;</code>, with `result.value` of type <code>[SymbolPeers](src/models/symbol-peers.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+**Thrown**: <code>[AlphaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -3420,7 +2575,7 @@ if (result.ok) {
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;TickerSentimentSummary, Symbols.GetApiSymbolsByTickerSentimentSummaryError&gt;</code>, with `result.value` of type <code>[TickerSentimentSummary](src/models/ticker-sentiment-summary.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+**Thrown**: <code>[AlphaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -3498,7 +2653,7 @@ if (result.ok) {
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;SymbolDirectory, Symbols.GetApiSymbolsDirectoryError&gt;</code>, with `result.value` of type <code>[SymbolDirectory](src/models/symbol-directory.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+**Thrown**: <code>[AlphaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -3593,283 +2748,7 @@ if (result.ok) {
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;SectorSymbols, Symbols.GetApiSymbolsSectorsBySlugError&gt;</code>, with `result.value` of type <code>[SectorSymbols](src/models/sector-symbols.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
-
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-</details>
-
-## WellKnown
-
-> Source: [WellKnown](src/resources/well-known.ts)
-
-<details>
-<summary><code>oauthAuthorizationServerWellKnownOauthAuthorizationServerGet(options?: RequestOptions): ApiPromise&lt;unknown, ApiError&gt;</code></summary>
-
-<dl>
-<dd>
-
-### Direct Usage
-
-<dl>
-<dd>
-
-```ts
-try {
-  const response = await client.wellKnown.oauthAuthorizationServerWellKnownOauthAuthorizationServerGet();
-  // TODO: Handle 'response' of type unknown
-} catch (err) {
-  // TODO: Handle 'err' of type ApiError, where 'err.payload' is always the Undeclared arm
-}
-```
-
-</dd>
-</dl>
-
-### Usage as ApiResult
-
-<dl>
-<dd>
-
-```ts
-const result = await client.wellKnown
-  .oauthAuthorizationServerWellKnownOauthAuthorizationServerGet()
-  .asApiResult();
-// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
-if (result.ok) {
-  // TODO: Use 'result.value' of type unknown
-} else {
-  // TODO: Handle 'result', where 'result.payload' is always the Undeclared arm
-}
-```
-
-</dd>
-</dl>
-
-### Response
-
-<dl>
-<dd>
-
-**Direct**: `await client.wellKnown.oauthAuthorizationServerWellKnownOauthAuthorizationServerGet()`
-
-- **OnSuccess**: <code>unknown</code>
-- **OnError**: throws <code>[ApiError](src/core/api-error.ts)</code>, with `err.payload` always the <code>[Undeclared](src/core/api-error.ts)</code> arm
-
-**As ApiResult**: `await client.wellKnown.oauthAuthorizationServerWellKnownOauthAuthorizationServerGet().asApiResult()`
-
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;unknown, ApiError&gt;</code>, with `result.value` of type <code>unknown</code>
-- **OnError**: `result.payload` always the <code>[Undeclared](src/core/api-error.ts)</code> arm, with `result.message`
-
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
-
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-</details>
-
-<details>
-<summary><code>oauthAuthorizationServerWellKnownOauthAuthorizationServerMcpGet(options?: RequestOptions): ApiPromise&lt;unknown, ApiError&gt;</code></summary>
-
-<dl>
-<dd>
-
-### Direct Usage
-
-<dl>
-<dd>
-
-```ts
-try {
-  const response = await client.wellKnown.oauthAuthorizationServerWellKnownOauthAuthorizationServerMcpGet();
-  // TODO: Handle 'response' of type unknown
-} catch (err) {
-  // TODO: Handle 'err' of type ApiError, where 'err.payload' is always the Undeclared arm
-}
-```
-
-</dd>
-</dl>
-
-### Usage as ApiResult
-
-<dl>
-<dd>
-
-```ts
-const result = await client.wellKnown
-  .oauthAuthorizationServerWellKnownOauthAuthorizationServerMcpGet()
-  .asApiResult();
-// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
-if (result.ok) {
-  // TODO: Use 'result.value' of type unknown
-} else {
-  // TODO: Handle 'result', where 'result.payload' is always the Undeclared arm
-}
-```
-
-</dd>
-</dl>
-
-### Response
-
-<dl>
-<dd>
-
-**Direct**: `await client.wellKnown.oauthAuthorizationServerWellKnownOauthAuthorizationServerMcpGet()`
-
-- **OnSuccess**: <code>unknown</code>
-- **OnError**: throws <code>[ApiError](src/core/api-error.ts)</code>, with `err.payload` always the <code>[Undeclared](src/core/api-error.ts)</code> arm
-
-**As ApiResult**: `await client.wellKnown.oauthAuthorizationServerWellKnownOauthAuthorizationServerMcpGet().asApiResult()`
-
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;unknown, ApiError&gt;</code>, with `result.value` of type <code>unknown</code>
-- **OnError**: `result.payload` always the <code>[Undeclared](src/core/api-error.ts)</code> arm, with `result.message`
-
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
-
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-</details>
-
-<details>
-<summary><code>oauthProtectedResourceWellKnownOauthProtectedResourceGet(options?: RequestOptions): ApiPromise&lt;unknown, ApiError&gt;</code></summary>
-
-<dl>
-<dd>
-
-### Direct Usage
-
-<dl>
-<dd>
-
-```ts
-try {
-  const response = await client.wellKnown.oauthProtectedResourceWellKnownOauthProtectedResourceGet();
-  // TODO: Handle 'response' of type unknown
-} catch (err) {
-  // TODO: Handle 'err' of type ApiError, where 'err.payload' is always the Undeclared arm
-}
-```
-
-</dd>
-</dl>
-
-### Usage as ApiResult
-
-<dl>
-<dd>
-
-```ts
-const result = await client.wellKnown
-  .oauthProtectedResourceWellKnownOauthProtectedResourceGet()
-  .asApiResult();
-// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
-if (result.ok) {
-  // TODO: Use 'result.value' of type unknown
-} else {
-  // TODO: Handle 'result', where 'result.payload' is always the Undeclared arm
-}
-```
-
-</dd>
-</dl>
-
-### Response
-
-<dl>
-<dd>
-
-**Direct**: `await client.wellKnown.oauthProtectedResourceWellKnownOauthProtectedResourceGet()`
-
-- **OnSuccess**: <code>unknown</code>
-- **OnError**: throws <code>[ApiError](src/core/api-error.ts)</code>, with `err.payload` always the <code>[Undeclared](src/core/api-error.ts)</code> arm
-
-**As ApiResult**: `await client.wellKnown.oauthProtectedResourceWellKnownOauthProtectedResourceGet().asApiResult()`
-
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;unknown, ApiError&gt;</code>, with `result.value` of type <code>unknown</code>
-- **OnError**: `result.payload` always the <code>[Undeclared](src/core/api-error.ts)</code> arm, with `result.message`
-
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
-
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-</details>
-
-<details>
-<summary><code>oauthProtectedResourceWellKnownOauthProtectedResourceMcpGet(options?: RequestOptions): ApiPromise&lt;unknown, ApiError&gt;</code></summary>
-
-<dl>
-<dd>
-
-### Direct Usage
-
-<dl>
-<dd>
-
-```ts
-try {
-  const response = await client.wellKnown.oauthProtectedResourceWellKnownOauthProtectedResourceMcpGet();
-  // TODO: Handle 'response' of type unknown
-} catch (err) {
-  // TODO: Handle 'err' of type ApiError, where 'err.payload' is always the Undeclared arm
-}
-```
-
-</dd>
-</dl>
-
-### Usage as ApiResult
-
-<dl>
-<dd>
-
-```ts
-const result = await client.wellKnown
-  .oauthProtectedResourceWellKnownOauthProtectedResourceMcpGet()
-  .asApiResult();
-// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
-if (result.ok) {
-  // TODO: Use 'result.value' of type unknown
-} else {
-  // TODO: Handle 'result', where 'result.payload' is always the Undeclared arm
-}
-```
-
-</dd>
-</dl>
-
-### Response
-
-<dl>
-<dd>
-
-**Direct**: `await client.wellKnown.oauthProtectedResourceWellKnownOauthProtectedResourceMcpGet()`
-
-- **OnSuccess**: <code>unknown</code>
-- **OnError**: throws <code>[ApiError](src/core/api-error.ts)</code>, with `err.payload` always the <code>[Undeclared](src/core/api-error.ts)</code> arm
-
-**As ApiResult**: `await client.wellKnown.oauthProtectedResourceWellKnownOauthProtectedResourceMcpGet().asApiResult()`
-
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;unknown, ApiError&gt;</code>, with `result.value` of type <code>unknown</code>
-- **OnError**: `result.payload` always the <code>[Undeclared](src/core/api-error.ts)</code> arm, with `result.message`
-
-**Thrown**: <code>[AlphaaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+**Thrown**: <code>[AlphaiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>

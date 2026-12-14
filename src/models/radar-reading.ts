@@ -3,12 +3,20 @@ import type { JsonValue, Schema } from "../core/validation/schema.js";
 import { radarCollectionSchema, type RadarCollection } from "./radar-collection.js";
 import { radarEvidenceSchema, type RadarEvidence } from "./radar-evidence.js";
 import { radarSentimentSchema, type RadarSentiment } from "./radar-sentiment.js";
-import { radarTickerContextSchema, type RadarTickerContext } from "./radar-ticker-context.js";
+import { anomalyReasonSchema, type AnomalyReason } from "./unions/anomaly-reason.js";
+import { eventContextSchema, type EventContext } from "./unions/event-context.js";
+import { marketRadarReadingSchema, type MarketRadarReading } from "./unions/market-radar-reading.js";
+import { nameSchema, type Name } from "./unions/name.js";
+import { newsZSchema, type NewsZ } from "./unions/news-z.js";
+import { sectorSchema, type Sector } from "./unions/sector.js";
+import { sentDeltaSchema, type SentDelta } from "./unions/sent-delta.js";
+import { storiesExpectedSchema, type StoriesExpected } from "./unions/stories-expected.js";
+import { tailProbabilitySchema, type TailProbability } from "./unions/tail-probability.js";
 
 export type RadarReading = {
   ticker: string;
-  sector: string;
-  market: string;
+  sector: Sector;
+  market: MarketRadarReading;
   marketExposureBaseline: number;
   marketExposureCurrent: number;
   collection: RadarCollection;
@@ -20,18 +28,18 @@ export type RadarReading = {
   baselineStories: number;
   baselineActiveDays: number;
   storiesPerWindowUnadjusted: number;
-  storiesExpected: number;
-  tailProbability: number;
-  newsZ: number;
-  anomalyReason: string;
+  storiesExpected: StoriesExpected;
+  tailProbability: TailProbability;
+  newsZ: NewsZ;
+  anomalyReason: AnomalyReason;
   candidateNewsSpike: boolean;
   sent: RadarSentiment;
   sentPrev: RadarSentiment;
-  sentDelta: number;
+  sentDelta: SentDelta;
   evidenceUids: string[];
-  name: string;
+  name: Name;
   evidence: RadarEvidence[];
-  eventContext?: RadarTickerContext;
+  eventContext?: EventContext;
   /** Properties the service sent or accepts beyond those declared. */
   additionalProperties?: Record<string, JsonValue>;
 };
@@ -39,8 +47,8 @@ export type RadarReading = {
 export const radarReadingSchema: Schema<RadarReading> = s.object<RadarReading>(
   {
     ticker: s.string(),
-    sector: s.string(),
-    market: s.string(),
+    sector: sectorSchema,
+    market: marketRadarReadingSchema,
     marketExposureBaseline: s.int(),
     marketExposureCurrent: s.int(),
     collection: radarCollectionSchema,
@@ -52,18 +60,18 @@ export const radarReadingSchema: Schema<RadarReading> = s.object<RadarReading>(
     baselineStories: s.int(),
     baselineActiveDays: s.int(),
     storiesPerWindowUnadjusted: s.float64(),
-    storiesExpected: s.float64(),
-    tailProbability: s.float64(),
-    newsZ: s.float64(),
-    anomalyReason: s.string(),
+    storiesExpected: storiesExpectedSchema,
+    tailProbability: tailProbabilitySchema,
+    newsZ: newsZSchema,
+    anomalyReason: anomalyReasonSchema,
     candidateNewsSpike: s.boolean(),
     sent: radarSentimentSchema,
     sentPrev: radarSentimentSchema,
-    sentDelta: s.float64(),
+    sentDelta: sentDeltaSchema,
     evidenceUids: s.array(s.string()),
-    name: s.string(),
+    name: nameSchema,
     evidence: s.array(s.lazy(() => radarEvidenceSchema)),
-    eventContext: s.optional(s.lazy(() => radarTickerContextSchema)),
+    eventContext: s.optional(s.lazy(() => eventContextSchema)),
     _keysMap: {
       marketExposureBaseline: "market_exposure_baseline",
       marketExposureCurrent: "market_exposure_current",

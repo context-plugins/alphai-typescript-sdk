@@ -7,6 +7,7 @@ export type SymbolPeers = {
   ticker: string;
   /** Industry (or sector) label the peers share; empty if none. */
   group: string;
+  /** Whether the peers were grouped by industry or the broader sector. */
   groupKind: GroupKind;
   peers: SymbolPeer[];
   /** Properties the service sent or accepts beyond those declared. */

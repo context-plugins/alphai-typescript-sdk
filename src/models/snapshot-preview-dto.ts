@@ -1,15 +1,16 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
-import {
-  eventContextSnapshotPreviewDtoSchema,
-  type EventContextSnapshotPreviewDto,
-} from "./event-context-snapshot-preview-dto.js";
 import { radarCalculationParamsSchema, type RadarCalculationParams } from "./radar-calculation-params.js";
+import { radarContextSummarySchema, type RadarContextSummary } from "./radar-context-summary.js";
 import { radarReadingSchema, type RadarReading } from "./radar-reading.js";
 import { radarSignalAccessSchema, type RadarSignalAccess } from "./radar-signal-access.js";
 import { radarSnapshotFreshnessSchema, type RadarSnapshotFreshness } from "./radar-snapshot-freshness.js";
 import { radarSnapshotSummarySchema, type RadarSnapshotSummary } from "./radar-snapshot-summary.js";
-import { radarWatchlistCoverageSchema, type RadarWatchlistCoverage } from "./radar-watchlist-coverage.js";
+import { nextCursorSchema, type NextCursor } from "./unions/next-cursor.js";
+import { nextOffsetSchema, type NextOffset } from "./unions/next-offset.js";
+import { previewReferenceAtSchema, type PreviewReferenceAt } from "./unions/preview-reference-at.js";
+import { previousCursorSchema, type PreviousCursor } from "./unions/previous-cursor.js";
+import { watchlistCoverageSchema, type WatchlistCoverage } from "./unions/watchlist-coverage.js";
 import { windowSchema, type Window } from "./window.js";
 
 export type SnapshotPreviewDto = {
@@ -20,7 +21,7 @@ export type SnapshotPreviewDto = {
   /** @default false */
   pointInTime?: boolean;
   asOf: Date;
-  previewReferenceAt: Date;
+  previewReferenceAt: PreviewReferenceAt;
   freshness: RadarSnapshotFreshness;
   access: RadarSignalAccess;
   window: Window;
@@ -29,14 +30,15 @@ export type SnapshotPreviewDto = {
   inputHashes: Record<string, string>;
   universe: number;
   summary: RadarSnapshotSummary;
-  watchlistCoverage: RadarWatchlistCoverage;
+  watchlistCoverage: WatchlistCoverage;
   total: number;
   offset: number;
-  nextOffset: number;
-  nextCursor: string;
-  previousCursor: string;
+  nextOffset: NextOffset;
+  nextCursor: NextCursor;
+  previousCursor: PreviousCursor;
   results: RadarReading[];
-  eventContext?: EventContextSnapshotPreviewDto;
+  /** Context availability and timing for the selected snapshot, without ticker data. */
+  eventContext?: RadarContextSummary;
   /** Properties the service sent or accepts beyond those declared. */
   additionalProperties?: Record<string, JsonValue>;
 };
@@ -48,7 +50,7 @@ export const snapshotPreviewDtoSchema: Schema<SnapshotPreviewDto> = s.object<Sna
     researchOnly: s.defaulted(s.boolean(), true),
     pointInTime: s.defaulted(s.boolean(), false),
     asOf: s.dateTime(),
-    previewReferenceAt: s.dateTime(),
+    previewReferenceAt: previewReferenceAtSchema,
     freshness: radarSnapshotFreshnessSchema,
     access: radarSignalAccessSchema,
     window: windowSchema,
@@ -57,14 +59,14 @@ export const snapshotPreviewDtoSchema: Schema<SnapshotPreviewDto> = s.object<Sna
     inputHashes: s.record(s.string(), s.string()),
     universe: s.int(),
     summary: radarSnapshotSummarySchema,
-    watchlistCoverage: radarWatchlistCoverageSchema,
+    watchlistCoverage: watchlistCoverageSchema,
     total: s.int(),
     offset: s.int(),
-    nextOffset: s.int(),
-    nextCursor: s.string(),
-    previousCursor: s.string(),
+    nextOffset: nextOffsetSchema,
+    nextCursor: nextCursorSchema,
+    previousCursor: previousCursorSchema,
     results: s.array(s.lazy(() => radarReadingSchema)),
-    eventContext: s.optional(s.lazy(() => eventContextSnapshotPreviewDtoSchema)),
+    eventContext: s.optional(s.lazy(() => radarContextSummarySchema)),
     _keysMap: {
       snapshotId: "snapshot_id",
       methodologyVersion: "methodology_version",

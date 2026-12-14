@@ -4,7 +4,7 @@
 
 Accessor: `client.symbols` · Source: `src/resources/symbols.ts` · 10 operations · Request and error types: namespace `Symbols`
 
-**Type sources**: every type an operation names, with the file that declares it and the schema value exported beside it. Import every name from `alphaai`; the `Source` path is where to **read** the shape, never what to import. `ApiError`, the runtime error family and the file vocabulary are excluded — see sdk-map.md.
+**Type sources**: every type an operation names, with the file that declares it and the schema value exported beside it. Import every name from `alphai`; the `Source` path is where to **read** the shape, never what to import. `ApiError`, the runtime error family and the file vocabulary are excluded — see sdk-map.md.
 
 ### getApiSymbols
 
@@ -13,7 +13,7 @@ Accessor: `client.symbols` · Source: `src/resources/symbols.ts` · 10 operation
 - **Auth**: `apiKey`
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `Symbol[]` — a bare `application/json` array; the success type *is* the array, not a wrapper model
-- **Error**: `AlphaaiError` with `kind: "api"`, an instance of `Symbols.GetApiSymbolsError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error**: `AlphaiError` with `kind: "api"`, an instance of `Symbols.GetApiSymbolsError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"error400"` [400] no body · `"error"` [401] `Error` · `"error2"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `Symbols.GetApiSymbolsRequest` (3):
@@ -36,7 +36,7 @@ Accessor: `client.symbols` · Source: `src/resources/symbols.ts` · 10 operation
 - **Auth**: `apiKey`
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `Symbol`
-- **Error**: `AlphaaiError` with `kind: "api"`, an instance of `Symbols.GetApiSymbolsByTickerError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error**: `AlphaiError` with `kind: "api"`, an instance of `Symbols.GetApiSymbolsByTickerError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"error"` [404] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `Symbols.GetApiSymbolsByTickerRequest` (1):
@@ -57,7 +57,7 @@ Accessor: `client.symbols` · Source: `src/resources/symbols.ts` · 10 operation
 - **Auth**: `apiKey`
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `TickerEarningsHistory`
-- **Error**: `AlphaaiError` with `kind: "api"`, an instance of `Symbols.GetApiSymbolsByTickerEarningsError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error**: `AlphaiError` with `kind: "api"`, an instance of `Symbols.GetApiSymbolsByTickerEarningsError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"error400"` [400] no body · `"error"` [401] `Error` · `"error404"` [404] no body · `"error2"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `Symbols.GetApiSymbolsByTickerEarningsRequest` (1):
@@ -73,12 +73,12 @@ Accessor: `client.symbols` · Source: `src/resources/symbols.ts` · 10 operation
 
 ### getApiSymbolsByTickerEarningsLatest
 
-- **Signature**: `getApiSymbolsByTickerEarningsLatest(request: Symbols.GetApiSymbolsByTickerEarningsLatestRequest, options?: RequestOptions): ApiPromise<ApiSymbolsEarningsLatestResponse, Symbols.GetApiSymbolsByTickerEarningsLatestError>`
+- **Signature**: `getApiSymbolsByTickerEarningsLatest(request: Symbols.GetApiSymbolsByTickerEarningsLatestRequest, options?: RequestOptions): ApiPromise<LatestEarningsPointer, Symbols.GetApiSymbolsByTickerEarningsLatestError>`
 - **Wire**: `GET /api/symbols/{ticker}/earnings/latest/`
 - **Auth**: `apiKey`
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `ApiSymbolsEarningsLatestResponse`
-- **Error**: `AlphaaiError` with `kind: "api"`, an instance of `Symbols.GetApiSymbolsByTickerEarningsLatestError` — **typed arms**, narrowed on `err.payload.kind`
+- **Returns**: `LatestEarningsPointer`
+- **Error**: `AlphaiError` with `kind: "api"`, an instance of `Symbols.GetApiSymbolsByTickerEarningsLatestError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"error400"` [400] no body · `"error"` [401] `Error` · `"error404"` [404] no body · `"error2"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `Symbols.GetApiSymbolsByTickerEarningsLatestRequest` (1):
@@ -89,7 +89,7 @@ Accessor: `client.symbols` · Source: `src/resources/symbols.ts` · 10 operation
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `ApiSymbolsEarningsLatestResponse` | `apiSymbolsEarningsLatestResponseSchema` | `src/models/api-symbols-earnings-latest-response.ts` |
+| `LatestEarningsPointer` | `latestEarningsPointerSchema` | `src/models/latest-earnings-pointer.ts` |
 | `Error` | `errorSchema` | `src/models/error.ts` |
 
 ### getApiSymbolsByTickerInsiderSummary
@@ -99,7 +99,7 @@ Accessor: `client.symbols` · Source: `src/resources/symbols.ts` · 10 operation
 - **Auth**: `apiKey`
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `TickerInsiderSummary`
-- **Error**: `AlphaaiError` with `kind: "api"`, an instance of `Symbols.GetApiSymbolsByTickerInsiderSummaryError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error**: `AlphaiError` with `kind: "api"`, an instance of `Symbols.GetApiSymbolsByTickerInsiderSummaryError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"error400"` [400] no body · `"error"` [404] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `Symbols.GetApiSymbolsByTickerInsiderSummaryRequest` (1):
@@ -120,7 +120,7 @@ Accessor: `client.symbols` · Source: `src/resources/symbols.ts` · 10 operation
 - **Auth**: `apiKey`
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `TickerInsiderTrades`
-- **Error**: `AlphaaiError` with `kind: "api"`, an instance of `Symbols.GetApiSymbolsByTickerInsiderTradesError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error**: `AlphaiError` with `kind: "api"`, an instance of `Symbols.GetApiSymbolsByTickerInsiderTradesError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"error400"` [400] no body · `"error"` [404] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `Symbols.GetApiSymbolsByTickerInsiderTradesRequest` (4):
@@ -128,13 +128,13 @@ Accessor: `client.symbols` · Source: `src/resources/symbols.ts` · 10 operation
 | Field | Channel | Wire | Type | Req | Default |
 | --- | --- | --- | --- | --- | --- |
 | `ticker` | `path` | — | `string` | yes | — |
-| `side` | `query` | — | `Side2GetApiSymbolsByTickerInsiderTrades` | no | — |
+| `side` | `query` | — | `SideGetApiSymbolsByTickerInsiderTrades` | no | `SideGetApiSymbolsByTickerInsiderTrades.All` |
 | `cursor` | `query` | — | `string` | no | — |
 | `pageSize` | `query` | `page_size` | `number` | no | `20` |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `Side2GetApiSymbolsByTickerInsiderTrades` | `side2GetApiSymbolsByTickerInsiderTradesSchema` | `src/models/side2-get-api-symbols-by-ticker-insider-trades.ts` |
+| `SideGetApiSymbolsByTickerInsiderTrades` | `sideGetApiSymbolsByTickerInsiderTradesSchema` | `src/models/side-get-api-symbols-by-ticker-insider-trades.ts` |
 | `TickerInsiderTrades` | `tickerInsiderTradesSchema` | `src/models/ticker-insider-trades.ts` |
 | `Error` | `errorSchema` | `src/models/error.ts` |
 
@@ -145,7 +145,7 @@ Accessor: `client.symbols` · Source: `src/resources/symbols.ts` · 10 operation
 - **Auth**: `apiKey`
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `SymbolPeers`
-- **Error**: `AlphaaiError` with `kind: "api"`, an instance of `Symbols.GetApiSymbolsByTickerPeersError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error**: `AlphaiError` with `kind: "api"`, an instance of `Symbols.GetApiSymbolsByTickerPeersError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"error400"` [400] no body · `"error"` [401] `Error` · `"error2"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `Symbols.GetApiSymbolsByTickerPeersRequest` (1):
@@ -166,7 +166,7 @@ Accessor: `client.symbols` · Source: `src/resources/symbols.ts` · 10 operation
 - **Auth**: `apiKey`
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `TickerSentimentSummary`
-- **Error**: `AlphaaiError` with `kind: "api"`, an instance of `Symbols.GetApiSymbolsByTickerSentimentSummaryError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error**: `AlphaiError` with `kind: "api"`, an instance of `Symbols.GetApiSymbolsByTickerSentimentSummaryError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"error400"` [400] no body · `"error"` [404] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `Symbols.GetApiSymbolsByTickerSentimentSummaryRequest` (1):
@@ -187,7 +187,7 @@ Accessor: `client.symbols` · Source: `src/resources/symbols.ts` · 10 operation
 - **Auth**: `apiKey`
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `SymbolDirectory`
-- **Error**: `AlphaaiError` with `kind: "api"`, an instance of `Symbols.GetApiSymbolsDirectoryError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error**: `AlphaiError` with `kind: "api"`, an instance of `Symbols.GetApiSymbolsDirectoryError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"error"` [401] `Error` · `"error2"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 | Type | Schema value | Source |
@@ -202,7 +202,7 @@ Accessor: `client.symbols` · Source: `src/resources/symbols.ts` · 10 operation
 - **Auth**: `apiKey`
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `SectorSymbols`
-- **Error**: `AlphaaiError` with `kind: "api"`, an instance of `Symbols.GetApiSymbolsSectorsBySlugError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error**: `AlphaiError` with `kind: "api"`, an instance of `Symbols.GetApiSymbolsSectorsBySlugError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"error400"` [400] no body · `"error404"` [404] no body · `"error"` [401] `Error` · `"error2"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `Symbols.GetApiSymbolsSectorsBySlugRequest` (2):

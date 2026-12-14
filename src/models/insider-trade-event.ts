@@ -1,7 +1,13 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
-import { ownershipForm1Schema, type OwnershipForm1 } from "./ownership-form1.js";
-import { side1Schema, type Side1 } from "./side1.js";
+import {
+  ownershipFormAlphAiRestSymbolsApiSchema,
+  type OwnershipFormAlphAiRestSymbolsApi,
+} from "./ownership-form-alph-ai-rest-symbols-api.js";
+import {
+  sideAlphAiRestSymbolsApiSchema,
+  type SideAlphAiRestSymbolsApi,
+} from "./side-alph-ai-rest-symbols-api.js";
 
 /**
  * One Form 4 economic event, same folding as the feed's `InsiderEvent` (a filing's whole tranche
@@ -11,10 +17,12 @@ import { side1Schema, type Side1 } from "./side1.js";
  * event adds its stake impact, tranche count and the link to our enriched article.
  */
 export type InsiderTradeEvent = {
-  side: Side1;
+  /** Value-flow label; `transaction_code` carries the raw code. */
+  side: SideAlphAiRestSymbolsApi;
   /** Raw SEC Form 4 transaction code (`P`, `S`, `D`). */
   transactionCode: string;
-  ownershipForm: OwnershipForm1;
+  /** Direct or indirect holding pool. */
+  ownershipForm: OwnershipFormAlphAiRestSymbolsApi;
   /** Security class from the filing; empty when unreported. */
   securityTitle?: string;
   /** Total shares across the event's tranches (decimal string). */
@@ -68,9 +76,9 @@ export type InsiderTradeEvent = {
 
 export const insiderTradeEventSchema: Schema<InsiderTradeEvent> = s.object<InsiderTradeEvent>(
   {
-    side: side1Schema,
+    side: sideAlphAiRestSymbolsApiSchema,
     transactionCode: s.string(),
-    ownershipForm: ownershipForm1Schema,
+    ownershipForm: ownershipFormAlphAiRestSymbolsApiSchema,
     securityTitle: s.optional(s.string()),
     shares: s.string(),
     avgPriceUsd: s.optionalNullable(s.string()),

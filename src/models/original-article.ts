@@ -1,5 +1,6 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
+import { ownershipFormSchema, type OwnershipForm } from "./ownership-form.js";
 import { topicSchema, type Topic } from "./topic.js";
 
 /** The article as fetched from the source. `raw_text` is intentionally NOT exposed here. */
@@ -21,7 +22,13 @@ export type OriginalArticle = {
   sourceDomain?: string;
   topics?: Topic[];
   tickersSentiment?: Record<string, unknown>[];
-  ownershipForm?: unknown;
+  /**
+   * SEC Form 4 insider rows only — the holding pool the transaction touched. `null` for non-insider
+   * news. A single Form 4 can surface a `direct` and an `indirect` leg of the same plan as two
+   * separate articles (same filing URL, same date); they are distinct economic events, so SUM them
+   * rather than dedupe by URL/accession.
+   */
+  ownershipForm?: OwnershipForm | null;
   /**
    * When AlphAI received the article — NOT its publish time (that is `time_published`). Use it to
    * judge how fresh a pickup is. Do not build "what's new" polling on this field; that is what
@@ -50,7 +57,7 @@ const originalArticleProperties: s.Shape<OriginalArticle> = {
   sourceDomain: s.optional(s.string()),
   topics: s.optional(s.array(s.lazy(() => topicSchema))),
   tickersSentiment: s.optional(s.array(s.record(s.string(), s.unknown()))),
-  ownershipForm: s.optional(s.unknown()),
+  ownershipForm: s.optionalNullable(s.lazy(() => ownershipFormSchema)),
   createdAt: s.optional(s.dateTime()),
   updatedAt: s.optional(s.dateTime()),
   _keysMap: {

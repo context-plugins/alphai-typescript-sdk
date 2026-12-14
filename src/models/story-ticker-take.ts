@@ -1,10 +1,11 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
-import { sentimentSchema, type Sentiment } from "./sentiment.js";
+import { impactSchema, type Impact } from "./impact.js";
 
 export type StoryTickerTake = {
   ticker: string;
-  impact: Sentiment;
+  /** The summary's read of the event for this ticker — an editorial call, not a price label. */
+  impact: Impact;
   /** One line on why. */
   note: string;
   /** Properties the service sent or accepts beyond those declared. */
@@ -14,7 +15,7 @@ export type StoryTickerTake = {
 export const storyTickerTakeSchema: Schema<StoryTickerTake> = s.object<StoryTickerTake>(
   {
     ticker: s.string(),
-    impact: sentimentSchema,
+    impact: impactSchema,
     note: s.string(),
   },
   { additionalProperties: s.json() },

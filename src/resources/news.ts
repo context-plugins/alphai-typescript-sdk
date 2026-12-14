@@ -11,19 +11,12 @@ import {
   type ApiNewsRelatedResponse,
 } from "../models/api-news-related-response.js";
 import {
-  apiNewsSearch503Error1Schema,
-  type ApiNewsSearch503Error1,
-} from "../models/api-news-search503-error1.js";
-import {
-  collapseGetApiNewsSearchSchema,
-  type CollapseGetApiNewsSearch,
-} from "../models/collapse-get-api-news-search.js";
-import { collapseGetApiNewsSchema, type CollapseGetApiNews } from "../models/collapse-get-api-news.js";
+  apiNewsSearch503ErrorGetApiNewsSearchSchema,
+  type ApiNewsSearch503ErrorGetApiNewsSearch,
+} from "../models/api-news-search503-error-get-api-news-search.js";
+import { collapseSchema, type Collapse } from "../models/collapse.js";
 import { errorSchema, type Error } from "../models/error.js";
-import {
-  formatGetApiNewsInsiderSchema,
-  type FormatGetApiNewsInsider,
-} from "../models/format-get-api-news-insider.js";
+import { Format, formatSchema } from "../models/format.js";
 import {
   insiderClustersPageInternalSchema,
   type InsiderClustersPage,
@@ -33,20 +26,15 @@ import { newsPaginationInternalSchema, type NewsPagination } from "../models/new
 import { newsSearchPageInternalSchema, type NewsSearchPage } from "../models/news-search-page.js";
 import { newsSourceTypeSchema, type NewsSourceType } from "../models/news-source-type.js";
 import {
-  pattern1GetApiNewsInsiderClustersSchema,
-  type Pattern1GetApiNewsInsiderClusters,
-} from "../models/pattern1-get-api-news-insider-clusters.js";
+  PatternGetApiNewsInsiderClusters,
+  patternGetApiNewsInsiderClustersSchema,
+} from "../models/pattern-get-api-news-insider-clusters.js";
 import { richNewsArticleInternalSchema, type RichNewsArticle } from "../models/rich-news-article.js";
 import {
-  sort1GetApiNewsInsiderSchema,
-  type Sort1GetApiNewsInsider,
-} from "../models/sort1-get-api-news-insider.js";
-import { sort1GetApiNewsMacroSchema, type Sort1GetApiNewsMacro } from "../models/sort1-get-api-news-macro.js";
-import { sort1GetApiNewsSchema, type Sort1GetApiNews } from "../models/sort1-get-api-news.js";
-import {
-  sort3GetApiNewsInsiderClustersSchema,
-  type Sort3GetApiNewsInsiderClusters,
-} from "../models/sort3-get-api-news-insider-clusters.js";
+  SortGetApiNewsInsiderClusters,
+  sortGetApiNewsInsiderClustersSchema,
+} from "../models/sort-get-api-news-insider-clusters.js";
+import { SortIngested, sortIngestedSchema } from "../models/sort-ingested.js";
 import { sourceTypeSchema, type SourceType } from "../models/source-type.js";
 import { watchlistBriefDtoSchema, type WatchlistBriefDto } from "../models/watchlist-brief-dto.js";
 import type { Servers } from "../servers.js";
@@ -66,7 +54,7 @@ export class News {
   }
 
   /**
-   * getApiNews
+   * List news (cursor-paginated)
    *
    * @remarks
    * Feed of enriched articles, newest first. Default filter: `relevance_score >= 4` AND at least
@@ -117,7 +105,7 @@ export class News {
    * @throws {@link News.GetApiNewsError} when the API answers with an error status — narrow on
    * `err.payload.kind`
    *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
+   * @throws {@link AlphaiError} when no usable response was produced: a connection failure, a
    * timeout, a body that would not decode, a value that would not encode, or a credential that
    * could not be obtained
    */
@@ -146,17 +134,17 @@ export class News {
           },
           { name: "min_relevance", value: request.minRelevance, schema: s.defaulted(s.int(), 4) },
           { name: "page_size", value: request.pageSize, schema: s.defaulted(s.int(), 10) },
-          {
-            name: "collapse",
-            value: request.collapse,
-            schema: s.optional(s.lazy(() => collapseGetApiNewsSchema)),
-          },
+          { name: "collapse", value: request.collapse, schema: s.optional(s.lazy(() => collapseSchema)) },
           {
             name: "collapse_stories",
             value: request.collapseStories,
             schema: s.defaulted(s.boolean(), false),
           },
-          { name: "sort", value: request.sort, schema: s.optional(s.lazy(() => sort1GetApiNewsSchema)) },
+          {
+            name: "sort",
+            value: request.sort,
+            schema: s.defaulted(sortIngestedSchema, SortIngested.Published),
+          },
           { name: "from_date", value: request.fromDate, schema: s.optional(s.dateTime()) },
           { name: "to_date", value: request.toDate, schema: s.optional(s.dateTime()) },
           {
@@ -178,7 +166,7 @@ export class News {
   }
 
   /**
-   * getApiNewsBrief
+   * A compact brief across multiple tickers
    *
    * @remarks
    * One response with recent news grouped by story, a separate SEC Form 4/8-K/6-K filings section,
@@ -209,7 +197,7 @@ export class News {
    * @throws {@link News.GetApiNewsBriefError} when the API answers with an error status — narrow on
    * `err.payload.kind`
    *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
+   * @throws {@link AlphaiError} when no usable response was produced: a connection failure, a
    * timeout, a body that would not decode, a value that would not encode, or a credential that
    * could not be obtained
    */
@@ -240,7 +228,7 @@ export class News {
   }
 
   /**
-   * getApiNewsByUid
+   * Get a news article by UID
    *
    * @remarks
    * One enriched article. SEC rows carry the same structured block the feeds serve: `insider` on a
@@ -253,7 +241,7 @@ export class News {
    * @throws {@link News.GetApiNewsByUidError} when the API answers with an error status — narrow on
    * `err.payload.kind`
    *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
+   * @throws {@link AlphaiError} when no usable response was produced: a connection failure, a
    * timeout, a body that would not decode, a value that would not encode, or a credential that
    * could not be obtained
    */
@@ -280,7 +268,7 @@ export class News {
   }
 
   /**
-   * getApiNewsByUidRelated
+   * Articles related to one article
    *
    * @remarks
    * Up to 6 articles related to the given article: fresh articles sharing a ticker first, then
@@ -293,7 +281,7 @@ export class News {
    * @throws {@link News.GetApiNewsByUidRelatedError} when the API answers with an error status —
    * narrow on `err.payload.kind`
    *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
+   * @throws {@link AlphaiError} when no usable response was produced: a connection failure, a
    * timeout, a body that would not decode, a value that would not encode, or a credential that
    * could not be obtained
    */
@@ -320,7 +308,7 @@ export class News {
   }
 
   /**
-   * getApiNewsInsider
+   * Insider-transaction news (SEC Form 4)
    *
    * @remarks
    * Dedicated insider feed (`category=insider`): SEC EDGAR Form 4 insider activity ONLY — one
@@ -354,7 +342,7 @@ export class News {
    * @throws {@link News.GetApiNewsInsiderError} when the API answers with an error status — narrow
    * on `err.payload.kind`
    *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
+   * @throws {@link AlphaiError} when no usable response was produced: a connection failure, a
    * timeout, a body that would not decode, a value that would not encode, or a credential that
    * could not be obtained
    */
@@ -377,15 +365,11 @@ export class News {
           {
             name: "sort",
             value: request.sort,
-            schema: s.optional(s.lazy(() => sort1GetApiNewsInsiderSchema)),
+            schema: s.defaulted(sortIngestedSchema, SortIngested.Published),
           },
           { name: "from_date", value: request.fromDate, schema: s.optional(s.dateTime()) },
           { name: "to_date", value: request.toDate, schema: s.optional(s.dateTime()) },
-          {
-            name: "format",
-            value: request.format,
-            schema: s.optional(s.lazy(() => formatGetApiNewsInsiderSchema)),
-          },
+          { name: "format", value: request.format, schema: s.defaulted(formatSchema, Format.Json) },
         ],
         headers: [],
         body: { kind: "empty" },
@@ -399,7 +383,7 @@ export class News {
   }
 
   /**
-   * getApiNewsInsiderClusters
+   * Insider cluster buys (several insiders of one issuer buying together)
    *
    * @remarks
    * Episodes in which **several different insiders of one issuer bought on the open market
@@ -434,7 +418,7 @@ export class News {
    * @throws {@link News.GetApiNewsInsiderClustersError} when the API answers with an error status —
    * narrow on `err.payload.kind`
    *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
+   * @throws {@link AlphaiError} when no usable response was produced: a connection failure, a
    * timeout, a body that would not decode, a value that would not encode, or a credential that
    * could not be obtained
    */
@@ -455,13 +439,16 @@ export class News {
           {
             name: "pattern",
             value: request.pattern,
-            schema: s.optional(s.lazy(() => pattern1GetApiNewsInsiderClustersSchema)),
+            schema: s.defaulted(
+              patternGetApiNewsInsiderClustersSchema,
+              PatternGetApiNewsInsiderClusters.OpenMarket,
+            ),
           },
           { name: "symbol", value: request.symbol, schema: s.optional(s.string()) },
           {
             name: "sort",
             value: request.sort,
-            schema: s.optional(s.lazy(() => sort3GetApiNewsInsiderClustersSchema)),
+            schema: s.defaulted(sortGetApiNewsInsiderClustersSchema, SortGetApiNewsInsiderClusters.Recent),
           },
           { name: "cursor", value: request.cursor, schema: s.optional(s.string()) },
           { name: "page_size", value: request.pageSize, schema: s.defaulted(s.int(), 10) },
@@ -478,7 +465,7 @@ export class News {
   }
 
   /**
-   * getApiNewsMacro
+   * Market-wide macro news (central banks, prints, commodities, geopolitics)
    *
    * @remarks
    * Dedicated macro feed: the `macro_economy`, `commodities` and `geopolitics` categories in one
@@ -500,7 +487,7 @@ export class News {
    * @throws {@link News.GetApiNewsMacroError} when the API answers with an error status — narrow on
    * `err.payload.kind`
    *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
+   * @throws {@link AlphaiError} when no usable response was produced: a connection failure, a
    * timeout, a body that would not decode, a value that would not encode, or a credential that
    * could not be obtained
    */
@@ -519,7 +506,11 @@ export class News {
           { name: "category", value: request.category, schema: s.optional(s.string()) },
           { name: "min_relevance", value: request.minRelevance, schema: s.defaulted(s.int(), 4) },
           { name: "page_size", value: request.pageSize, schema: s.defaulted(s.int(), 10) },
-          { name: "sort", value: request.sort, schema: s.optional(s.lazy(() => sort1GetApiNewsMacroSchema)) },
+          {
+            name: "sort",
+            value: request.sort,
+            schema: s.defaulted(sortIngestedSchema, SortIngested.Published),
+          },
           { name: "from_date", value: request.fromDate, schema: s.optional(s.dateTime()) },
           { name: "to_date", value: request.toDate, schema: s.optional(s.dateTime()) },
         ],
@@ -535,7 +526,7 @@ export class News {
   }
 
   /**
-   * getApiNewsSearch
+   * Full-text search over the feed
    *
    * @remarks
    * Search the enriched feed by words. `q` is matched against each article's title, its summary and
@@ -574,7 +565,7 @@ export class News {
    * @throws {@link News.GetApiNewsSearchError} when the API answers with an error status — narrow
    * on `err.payload.kind`
    *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
+   * @throws {@link AlphaiError} when no usable response was produced: a connection failure, a
    * timeout, a body that would not decode, a value that would not encode, or a credential that
    * could not be obtained
    */
@@ -605,11 +596,7 @@ export class News {
           { name: "item", value: request.item, schema: s.optional(s.string()) },
           { name: "min_relevance", value: request.minRelevance, schema: s.defaulted(s.int(), 4) },
           { name: "page_size", value: request.pageSize, schema: s.defaulted(s.int(), 10) },
-          {
-            name: "collapse",
-            value: request.collapse,
-            schema: s.optional(s.lazy(() => collapseGetApiNewsSearchSchema)),
-          },
+          { name: "collapse", value: request.collapse, schema: s.optional(s.lazy(() => collapseSchema)) },
           {
             name: "collapse_stories",
             value: request.collapseStories,
@@ -630,7 +617,7 @@ export class News {
   }
 
   /**
-   * getApiNewsTrending
+   * Trending news (last 48h)
    *
    * @remarks
    * Top stories from the trailing 48h: `relevance_score >= 8`, ranked by relevance score decayed by
@@ -648,7 +635,7 @@ export class News {
    * @throws {@link News.GetApiNewsTrendingError} when the API answers with an error status — narrow
    * on `err.payload.kind`
    *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
+   * @throws {@link AlphaiError} when no usable response was produced: a connection failure, a
    * timeout, a body that would not decode, a value that would not encode, or a credential that
    * could not be obtained
    */
@@ -721,7 +708,7 @@ export namespace News {
      * collapsed feed omits such filings — read them uncollapsed. A filing whose release scored
      * below the floor stays its own story.
      */
-    collapse?: CollapseGetApiNews;
+    collapse?: Collapse;
     /**
      * Boolean alias matching the MCP and Python SDK option. `true` is equivalent to
      * `collapse=story`; `false` leaves articles ungrouped. Send either `collapse` or
@@ -736,8 +723,10 @@ export namespace News {
      * `results` = caught up) — see the endpoint description. All other filters apply unchanged in
      * both modes. Cursors are mode-specific: a cursor is only valid with the sort mode that issued
      * it (a mismatch returns 400).
+     *
+     * @default SortIngested.Published
      */
-    sort?: Sort1GetApiNews;
+    sort?: SortIngested;
     /**
      * Inclusive lower bound on `time_published` — when the article was published, not when it
      * entered the feed. ISO-8601; a value without a timezone is read as UTC. A bare date
@@ -783,9 +772,9 @@ export namespace News {
       excludeCategories: s.optional(s.array(s.lazy(() => newsCategorySchema))),
       minRelevance: s.defaulted(s.int().check(s.gte(1), s.lte(10)), 4),
       pageSize: s.defaulted(s.int().check(s.gte(1), s.lte(50)), 10),
-      collapse: s.optional(s.lazy(() => collapseGetApiNewsSchema)),
+      collapse: s.optional(s.lazy(() => collapseSchema)),
       collapseStories: s.defaulted(s.boolean(), false),
-      sort: s.optional(s.lazy(() => sort1GetApiNewsSchema)),
+      sort: s.defaulted(sortIngestedSchema, SortIngested.Published),
       fromDate: s.optional(s.dateTime()),
       toDate: s.optional(s.dateTime()),
       sourceType: s.optional(s.array(s.lazy(() => newsSourceTypeSchema))),
@@ -937,8 +926,10 @@ export namespace News {
      * trade it reports, so a new event routinely lands below the newest page of the publish-ordered
      * feed and a poller reading only the head misses it. Cursors are mode-specific: a cursor is
      * only valid with the sort mode that issued it (a mismatch returns 400).
+     *
+     * @default SortIngested.Published
      */
-    sort?: Sort1GetApiNewsInsider;
+    sort?: SortIngested;
     /**
      * Inclusive lower bound on `time_published`, identical in format and behaviour to the parameter
      * on `/api/news/` (ISO-8601, naive read as UTC, tier-gated with 403, refused with
@@ -996,8 +987,10 @@ export namespace News {
      * in ingest order and the cursor parks at the head, like the JSON prime page; with a cursor it
      * holds everything since that position, with rows older than your archive horizon skipped and
      * reported as `archive_horizon`.
+     *
+     * @default Format.Json
      */
-    format?: FormatGetApiNewsInsider;
+    format?: Format;
   };
 
   export const getApiNewsInsiderRequestSchema: Schema<GetApiNewsInsiderRequest> = s.lazySchema(() =>
@@ -1007,10 +1000,10 @@ export namespace News {
       minRelevance: s.defaulted(s.int().check(s.gte(1), s.lte(10)), 4),
       is10B51: s.optional(s.boolean()),
       pageSize: s.defaulted(s.int().check(s.gte(1), s.lte(50)), 10),
-      sort: s.optional(s.lazy(() => sort1GetApiNewsInsiderSchema)),
+      sort: s.defaulted(sortIngestedSchema, SortIngested.Published),
       fromDate: s.optional(s.dateTime()),
       toDate: s.optional(s.dateTime()),
-      format: s.optional(s.lazy(() => formatGetApiNewsInsiderSchema)),
+      format: s.defaulted(formatSchema, Format.Json),
     }),
   );
 
@@ -1059,8 +1052,10 @@ export namespace News {
     /**
      * `open_market` (default), `plan_or_offering`, `holders_only`, or `all`. Insiders taking a $70M
      * IPO allocation is an event too; it is labeled, not hidden, when you ask for it.
+     *
+     * @default PatternGetApiNewsInsiderClusters.OpenMarket
      */
-    pattern?: Pattern1GetApiNewsInsiderClusters;
+    pattern?: PatternGetApiNewsInsiderClusters;
     /**
      * One ticker. A renamed company's current ticker also matches episodes tagged with its former
      * ticker, and share-class siblings (GOOGL / GOOG) match each other. A delisted ticker still
@@ -1072,8 +1067,10 @@ export namespace News {
      * `recent` (default) — newest `known_at` first; `buyers` — most independent buyers first, ties
      * by value; `value` — largest `total_usd` first, unknown totals last. Cursors are
      * sort-specific.
+     *
+     * @default SortGetApiNewsInsiderClusters.Recent
      */
-    sort?: Sort3GetApiNewsInsiderClusters;
+    sort?: SortGetApiNewsInsiderClusters;
     /**
      * Opaque cursor from a prior response's `next_cursor`, with the same `sort`. Omit for the first
      * page.
@@ -1094,9 +1091,12 @@ export namespace News {
         days: s.defaulted(s.int().check(s.gte(1), s.lte(90)), 30),
         minBuyers: s.defaulted(s.int().check(s.gte(2), s.lte(10)), 2),
         minUsd: s.optional(s.int().check(s.gte(0))),
-        pattern: s.optional(s.lazy(() => pattern1GetApiNewsInsiderClustersSchema)),
+        pattern: s.defaulted(
+          patternGetApiNewsInsiderClustersSchema,
+          PatternGetApiNewsInsiderClusters.OpenMarket,
+        ),
         symbol: s.optional(s.string()),
-        sort: s.optional(s.lazy(() => sort3GetApiNewsInsiderClustersSchema)),
+        sort: s.defaulted(sortGetApiNewsInsiderClustersSchema, SortGetApiNewsInsiderClusters.Recent),
         cursor: s.optional(s.string()),
         pageSize: s.defaulted(s.int().check(s.gte(1), s.lte(50)), 10),
       }),
@@ -1146,8 +1146,10 @@ export namespace News {
      * `published` (default) is the reverse-chronological feed. `ingested` is delta-polling mode,
      * with the same contract as on `/api/news/`. Cursors are mode-specific: a cursor is only valid
      * with the sort mode that issued it (a mismatch returns 400).
+     *
+     * @default SortIngested.Published
      */
-    sort?: Sort1GetApiNewsMacro;
+    sort?: SortIngested;
     /**
      * Inclusive lower bound on `time_published`, exactly as on `/api/news/`: ISO-8601, a value
      * without a timezone is read as UTC, a bare date (`2026-09-16`) means that day's midnight.
@@ -1170,7 +1172,7 @@ export namespace News {
       category: s.optional(s.string()),
       minRelevance: s.defaulted(s.int().check(s.gte(1), s.lte(10)), 4),
       pageSize: s.defaulted(s.int().check(s.gte(1), s.lte(50)), 10),
-      sort: s.optional(s.lazy(() => sort1GetApiNewsMacroSchema)),
+      sort: s.defaulted(sortIngestedSchema, SortIngested.Published),
       fromDate: s.optional(s.dateTime()),
       toDate: s.optional(s.dateTime()),
     }),
@@ -1233,7 +1235,7 @@ export namespace News {
      * `story` collapses coverage of one event to its best-ranked article, with `story_id`,
      * `sources_count` and `sources` on each item.
      */
-    collapse?: CollapseGetApiNewsSearch;
+    collapse?: Collapse;
     /**
      * Boolean alias: `true` is equivalent to `collapse=story`; `false` leaves articles ungrouped.
      * Send either spelling, not both (400).
@@ -1260,7 +1262,7 @@ export namespace News {
       item: s.optional(s.string().check(s.pattern("^\\d\\.\\d{2}$"))),
       minRelevance: s.defaulted(s.int().check(s.gte(1), s.lte(10)), 4),
       pageSize: s.defaulted(s.int().check(s.gte(1), s.lte(50)), 10),
-      collapse: s.optional(s.lazy(() => collapseGetApiNewsSearchSchema)),
+      collapse: s.optional(s.lazy(() => collapseSchema)),
       collapseStories: s.defaulted(s.boolean(), false),
       fromDate: s.optional(s.dateTime()),
       toDate: s.optional(s.dateTime()),
@@ -1273,7 +1275,7 @@ export namespace News {
       | Declared<"error", Error>
       | Declared<"error2", Error>
       | Declared<"error3", Error>
-      | Declared<"apiNewsSearch503Error1", ApiNewsSearch503Error1>
+      | Declared<"apiNewsSearch503ErrorGetApiNewsSearch", ApiNewsSearch503ErrorGetApiNewsSearch>
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetApiNewsSearchError> = [
@@ -1283,8 +1285,8 @@ export namespace News {
       { on: 429, kind: "error3", decode: { kind: "json", schema: errorSchema } },
       {
         on: 503,
-        kind: "apiNewsSearch503Error1",
-        decode: { kind: "json", schema: apiNewsSearch503Error1Schema },
+        kind: "apiNewsSearch503ErrorGetApiNewsSearch",
+        decode: { kind: "json", schema: apiNewsSearch503ErrorGetApiNewsSearchSchema },
       },
     ];
   }

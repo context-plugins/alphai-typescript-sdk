@@ -1,9 +1,9 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
-import { status1Schema, type Status1 } from "./status1.js";
+import { statusSchema, type Status } from "./status.js";
 
 export type RadarCollection = {
-  status: Status1;
+  status: Status;
   reasons: string[];
   requiredChannels: string[];
   /** Properties the service sent or accepts beyond those declared. */
@@ -12,7 +12,7 @@ export type RadarCollection = {
 
 export const radarCollectionSchema: Schema<RadarCollection> = s.object<RadarCollection>(
   {
-    status: status1Schema,
+    status: statusSchema,
     reasons: s.array(s.string()),
     requiredChannels: s.array(s.string()),
     _keysMap: {

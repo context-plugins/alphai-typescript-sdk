@@ -6,20 +6,9 @@ import type { RawClient } from "../core/raw-client.js";
 import type { ErrorDecoders } from "../core/response-decoder.js";
 import * as s from "../core/validation/index.js";
 import { calendarEventsInternalSchema, type CalendarEvents } from "../models/calendar-events.js";
-import {
-  countryGetApiCalendarSchema,
-  type CountryGetApiCalendar,
-} from "../models/country-get-api-calendar.js";
-import {
-  detailGetApiCalendarEarningsSchema,
-  type DetailGetApiCalendarEarnings,
-} from "../models/detail-get-api-calendar-earnings.js";
-import { earningsCalendarInternalSchema, type EarningsCalendar } from "../models/earnings-calendar.js";
+import { Country, countrySchema } from "../models/country.js";
 import { errorSchema, type Error } from "../models/error.js";
-import {
-  importanceGetApiCalendarSchema,
-  type ImportanceGetApiCalendar,
-} from "../models/importance-get-api-calendar.js";
+import { importanceSchema, type Importance } from "../models/importance.js";
 import type { Servers } from "../servers.js";
 
 /**
@@ -37,7 +26,7 @@ export class Calendar {
   }
 
   /**
-   * getApiCalendar
+   * Scheduled US macro releases (economic calendar)
    *
    * @remarks
    * The official forward schedule of US macro releases: FOMC decisions (with SEP and
@@ -61,7 +50,7 @@ export class Calendar {
    * @throws {@link Calendar.GetApiCalendarError} when the API answers with an error status — narrow
    * on `err.payload.kind`
    *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
+   * @throws {@link AlphaiError} when no usable response was produced: a connection failure, a
    * timeout, a body that would not decode, a value that would not encode, or a credential that
    * could not be obtained
    */
@@ -82,13 +71,9 @@ export class Calendar {
           {
             name: "importance",
             value: request.importance,
-            schema: s.optional(s.lazy(() => importanceGetApiCalendarSchema)),
+            schema: s.optional(s.lazy(() => importanceSchema)),
           },
-          {
-            name: "country",
-            value: request.country,
-            schema: s.optional(s.lazy(() => countryGetApiCalendarSchema)),
-          },
+          { name: "country", value: request.country, schema: s.defaulted(countrySchema, Country.Us) },
         ],
         headers: [],
         body: { kind: "empty" },
@@ -96,75 +81,6 @@ export class Calendar {
       {
         success: { kind: "json", schema: calendarEventsInternalSchema },
         errorFactory: Calendar.GetApiCalendarError,
-      },
-      options,
-    );
-  }
-
-  /**
-   * getApiCalendarEarnings
-   *
-   * @remarks
-   * Companies with an upcoming report date, by day. Only dates the source marks as confirmed are
-   * listed; estimates are left out, so later days fill in as companies announce, and a company
-   * missing here may still report. Covers large and actively followed companies, not every listing.
-   *
-   * Today and the 7 days before it also list the companies whose report we read, on the day the
-   * filing landed, with `status` `reported`. Set `from_date` to reach them; the default window
-   * starts today. A company can appear on a past day and on a later date when the source still
-   * holds that date.
-   *
-   * One row per company on a day, share classes included. Rows are ordered by day, then by how much
-   * recent news the company drew. There is no pagination: the window and the calendar's own size
-   * bound the response.
-   *
-   * `report_date` is a New York market day. `session` is the expected session when the source
-   * states one, never an exact time. `status` turns to `reported` once the company's SEC filing
-   * lands, which can be up to two days before `report_date`; `reported_at` is then that filing's
-   * acceptance time. A company outside SEC filings (a foreign local listing) stays `scheduled`.
-   *
-   * `detail=full` adds `previous_read`: the company's own guidance and what to watch, from our AI
-   * read of its previous report. It is not an analyst estimate. It also adds `report_read`, the
-   * uid, listing, period and verdict of our read of the report the row is about. Use
-   * `/api/symbols/{ticker}/earnings/` for the reads themselves and `/api/calendar/` for macro
-   * releases.
-   *
-   * @returns Companies reporting, or having reported, in the window.
-   *
-   * @throws {@link Calendar.GetApiCalendarEarningsError} when the API answers with an error status
-   * — narrow on `err.payload.kind`
-   *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
-   * timeout, a body that would not decode, a value that would not encode, or a credential that
-   * could not be obtained
-   */
-  getApiCalendarEarnings(
-    request: Calendar.GetApiCalendarEarningsRequest = {},
-    options?: RequestOptions,
-  ): ApiPromise<EarningsCalendar, Calendar.GetApiCalendarEarningsError> {
-    return this.#rawClient.execute(
-      {
-        method: "GET",
-        urlTemplate: this.#servers.default("/api/calendar/earnings/"),
-        auth: this.#auth.apiKey,
-        pathParams: [],
-        query: [
-          { name: "from_date", value: request.fromDate, schema: s.optional(s.dateOnly()) },
-          { name: "to_date", value: request.toDate, schema: s.optional(s.dateOnly()) },
-          { name: "ticker", value: request.ticker, schema: s.optional(s.string()) },
-          { name: "sector", value: request.sector, schema: s.optional(s.string()) },
-          {
-            name: "detail",
-            value: request.detail,
-            schema: s.optional(s.lazy(() => detailGetApiCalendarEarningsSchema)),
-          },
-        ],
-        headers: [],
-        body: { kind: "empty" },
-      },
-      {
-        success: { kind: "json", schema: earningsCalendarInternalSchema },
-        errorFactory: Calendar.GetApiCalendarEarningsError,
       },
       options,
     );
@@ -185,9 +101,9 @@ export namespace Calendar {
     /** Narrow to specific series, comma-separated. Unknown keys return 400. */
     eventKey?: string;
     /** Narrow by importance tier. */
-    importance?: ImportanceGetApiCalendar;
-    /** v1 covers US releases only. */
-    country?: CountryGetApiCalendar;
+    importance?: Importance;
+    /** v1 covers US releases only. @default Country.Us */
+    country?: Country;
   };
 
   export class GetApiCalendarError extends ApiError {
@@ -198,39 +114,6 @@ export namespace Calendar {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetApiCalendarError> = [
-      { on: 400, kind: "error400", decode: { kind: "empty" } },
-      { on: 401, kind: "error", decode: { kind: "json", schema: errorSchema } },
-      { on: 429, kind: "error2", decode: { kind: "json", schema: errorSchema } },
-    ];
-  }
-
-  export type GetApiCalendarEarningsRequest = {
-    /**
-     * First market day, inclusive, `YYYY-MM-DD`. Default: today in New York. Days more than 7 days
-     * before today hold no rows.
-     */
-    fromDate?: string;
-    /** Last market day, exclusive. Default `from_date` + 7 days; span capped at 45 days. */
-    toDate?: string;
-    /**
-     * Only these companies, comma-separated, up to 50. Another share class of a company matches and
-     * answers under the symbol you asked for.
-     */
-    ticker?: string;
-    /** Only this sector, case-insensitive, as `/api/symbols/` spells it. */
-    sector?: string;
-    /** `full` adds `previous_read` and `report_read` to each row. */
-    detail?: DetailGetApiCalendarEarnings;
-  };
-
-  export class GetApiCalendarEarningsError extends ApiError {
-    declare readonly payload:
-      | Declared<"error400", undefined>
-      | Declared<"error", Error>
-      | Declared<"error2", Error>
-      | Undeclared;
-
-    static readonly errors: ErrorDecoders<GetApiCalendarEarningsError> = [
       { on: 400, kind: "error400", decode: { kind: "empty" } },
       { on: 401, kind: "error", decode: { kind: "json", schema: errorSchema } },
       { on: 429, kind: "error2", decode: { kind: "json", schema: errorSchema } },

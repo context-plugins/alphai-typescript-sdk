@@ -9,6 +9,11 @@ import { sideSchema, type Side } from "./side.js";
  * average over priced tranches. Money and share fields are decimal STRINGS to preserve precision.
  */
 export type InsiderEvent = {
+  /**
+   * Signal label from the transaction code: `buy` (P, open-market purchase), `sell` (S, open-market
+   * sale), `other` for everything else — including D (sale to the issuer: a buyback/redemption, not
+   * an open-market disposition). Use `transaction_code` for your own mapping.
+   */
   side: Side;
   /** Raw SEC Form 4 transaction code (`P`, `S`, `D`, …). */
   transactionCode: string;

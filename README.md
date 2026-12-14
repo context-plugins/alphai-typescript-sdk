@@ -1,13 +1,55 @@
-# Alphaai
+# Alphai
 
 [![Built with APIMatic][apimatic-badge]][apimatic-url] [![License: MIT][license-badge]][license-url]
 
-The Alphaai SDK for TypeScript provides typed access to the Alphaai REST APIs from Node.js and the browser.
+The Alphai SDK for TypeScript provides typed access to the Alphai REST APIs from Node.js and the browser.
 
 > [!TIP]
 > **Looking for a specific signature, request field, model, enum or error type?** This SDK ships a generated, machine-readable **[SDK map](sdk-map.md)** — a lookup index of the whole TypeScript surface. Consult it **before** grepping or scanning the source tree; it answers most contract questions directly and, where a source file is genuinely needed, names the exact one to open. Details under [SDK map](#sdk-map).
 
-Operations tagged calendar across 2 of this provider's published API definitions: alphaai-openapi.yml, alphaai-rest-openapi.yaml. Each path carries the servers of the definition it was published in., Operations tagged coverage across 2 of this provider's published API definitions: alphaai-openapi.yml, alphaai-rest-openapi.yaml. Each path carries the servers of the definition it was published in., Operations tagged news across 2 of this provider's published API definitions: alphaai-openapi.yml, alphaai-rest-openapi.yaml. Each path carries the servers of the definition it was published in., Operations tagged radar across 2 of this provider's published API definitions: alphaai-openapi.yml, alphaai-rest-openapi.yaml. Each path carries the servers of the definition it was published in., Operations tagged stories across 2 of this provider's published API definitions: alphaai-openapi.yml, alphaai-rest-openapi.yaml. Each path carries the servers of the definition it was published in., Operations tagged symbols across 2 of this provider's published API definitions: alphaai-openapi.yml, alphaai-rest-openapi.yaml. Each path carries the servers of the definition it was published in.
+Public REST API for AlphAI's relevance-scored, ticker-linked financial news. All endpoints accept `Authorization: Bearer ak_live_…` (issued from your
+`/account/api-keys`). Authenticated traffic is metered per account with two
+layers — a per-minute burst cap and a per-day volume cap (Free 20/min +
+100/day, Basic 60/min + 10,000/day, Pro 150/min + 100,000/day); a request
+passes only if both are under budget. The Free tier is for evaluation /
+personal non-commercial use; Basic is licensed for internal commercial use;
+Pro adds redistribution of the enriched feed. Send all API traffic to
+`api.alphai.io`; a key is required on every request. The API is server-side only. It sends no CORS headers, so a cross-origin
+call from a browser page fails at the preflight: the `OPTIONS` request is
+answered with `403` at the edge and never reaches the API. Keep the key on
+your server and expose your own route to the browser; a key embedded in
+page code is readable by every visitor and spends your quota. Every keyed response carries `X-RateLimit-Limit`, `X-RateLimit-Remaining`
+and `X-RateLimit-Reset`; these report the per-day volume layer (Reset =
+epoch seconds of the next 00:00 UTC reset) so you can watch your daily budget
+without provoking a 429. A per-minute burst surfaces only as a 429 with a
+short `Retry-After`. A 429 body also names your tier, its caps and an
+`upgrade` block. A request rejected with 429 does not itself spend quota. The headers reflect origin processing, so a response served from a shared
+cache may omit them. On the MCP server (`mcp.alphai.io`) the same two layers meter **tool calls
+only** — the connect handshake (`initialize`, `tools/list`, notifications,
+keepalives, the SSE stream) is protocol traffic and does not consume your
+quota. It carries a separate, far larger ceiling that exists only to stop a
+client reconnecting in a loop; hitting it returns a 429 whose body reports
+`"window": "transport"`, which means your client is reconnecting too often,
+not that you are out of quota. MCP news tools accept `detail="compact"` for headline triage and polling:
+`alphai_news_search`, `alphai_ticker_news`, `alphai_insider_news`,
+`alphai_trending`, `alphai_actionable_now`, `alphai_macro` and
+`alphai_pair_analysis`. Compact items keep identity, source, publication
+and ingest times, tickers, category, relevance_score, top-level
+actionability and information_novelty, story fields, ownership_form and
+search_match. Summary, analysis, images and SEC detail blocks are omitted;
+fetch `alphai_article(uid)` for those details. `detail="full"` is the
+default and preserves the existing format, including the condensed recent
+lists on pair_analysis. Selection, order, cursors, query interpretation
+and macro releases are unchanged, so detail can change between pages. This parameter belongs to MCP tools only; REST parameters are unchanged. Interactive MCP clients use a separate OAuth approval flow. Check the
+callback host or app scheme and full callback address before approving;
+app names are self-declared, not verified by AlphAI. MCP access includes
+news, market data and the saved watchlist, plus creating, changing and
+disabling the user's own alerts on Basic or Pro (including after an
+upgrade). The OAuth scope `tools.read` is not a read-only restriction. Registered callbacks can be reviewed in Account → MCP connections. That account management surface requires website login, not an API key. Disconnect blocks all existing MCP OAuth access and refresh tokens for that
+app connection, including its other sessions; work already in progress may
+finish. Other connections and API keys are unaffected. Revoking either token
+type through the separate MCP host's `/oauth/revoke` has the same effect. Serialize refresh requests and save each replacement token: reuse ends the
+connection.
 
 ---
 
@@ -26,23 +68,23 @@ npm install <path-to-sdk>
 Create one client and reuse it. Configure its behaviour through [ClientOptions](src/client-options.ts).
 
 ```ts
-import { AlphaaiClient } from "alphaai";
+import { AlphaiClient } from "alphai";
 
-const client = new AlphaaiClient({
+const client = new AlphaiClient({
   apiKey: "YOUR_BEARER_TOKEN",
 });
 ```
 
-Nothing in `ClientOptions` is required — `new AlphaaiClient()` compiles — and each option left out falls back to its default. This API declares one environment, so there is no environment to select and no host to state at the construction site.
+Nothing in `ClientOptions` is required — `new AlphaiClient()` compiles — and each option left out falls back to its default. This API declares one environment, so there is no environment to select and no host to state at the construction site.
 
 ### From CommonJS
 
 The package ships both dialects from a single entry, so `require` works with full types. In a TypeScript CommonJS file use the `import ... = require(...)` form — a plain destructuring `require` runs fine but gives you `any`.
 
 ```ts
-import sdk = require("alphaai");
+import sdk = require("alphai");
 
-const client = new sdk.AlphaaiClient({
+const client = new sdk.AlphaiClient({
   apiKey: "YOUR_BEARER_TOKEN",
 });
 ```
@@ -74,7 +116,7 @@ The map and the [API reference](api-reference.md) answer different questions, an
 
 | Use | For |
 | --- | --- |
-| **[`sdk-map.md`](sdk-map.md) + [`map/operations/`](map/operations/calendar.md)** | Traversing the SDK and working out its surface — locating the operation you need (this SDK exposes **39 operations**), its exact signature, which credential it sends, which channel every request field travels on, which error type it rejects with and how to read it, and the file behind any type. This is the index to consume the SDK from, and the one to reach for first. |
+| **[`sdk-map.md`](sdk-map.md) + [`map/operations/`](map/operations/calendar.md)** | Traversing the SDK and working out its surface — locating the operation you need (this SDK exposes **26 operations**), its exact signature, which credential it sends, which channel every request field travels on, which error type it rejects with and how to read it, and the file behind any type. This is the index to consume the SDK from, and the one to reach for first. |
 | **[`api-reference.md`](api-reference.md)** | Usage guidance for a single operation once you know which one you want — a code sample for each of the two call forms (awaiting it, and the non-throwing `.asApiResult()`), per-parameter descriptions, and the success and error types it resolves or rejects with. |
 
 ---

@@ -1,6 +1,11 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 import { briefSignalDtoSchema, type BriefSignalDto } from "./brief-signal-dto.js";
+import {
+  actionabilityBriefEventDtoSchema,
+  type ActionabilityBriefEventDto,
+} from "./unions/actionability-brief-event-dto.js";
+import { informationNoveltySchema, type InformationNovelty } from "./unions/information-novelty.js";
 
 export type BriefEventDto = {
   uid: string;
@@ -15,8 +20,8 @@ export type BriefEventDto = {
   matchedTickers: string[];
   category: string;
   relevanceScore: number;
-  informationNovelty?: number;
-  actionability?: string;
+  informationNovelty?: InformationNovelty;
+  actionability?: ActionabilityBriefEventDto;
   signals?: BriefSignalDto[];
   /** @default false */
   earningsAvailable?: boolean;
@@ -38,8 +43,8 @@ export const briefEventDtoSchema: Schema<BriefEventDto> = s.object<BriefEventDto
     matchedTickers: s.array(s.string()),
     category: s.string(),
     relevanceScore: s.int(),
-    informationNovelty: s.optional(s.int()),
-    actionability: s.optional(s.string()),
+    informationNovelty: s.optional(s.lazy(() => informationNoveltySchema)),
+    actionability: s.optional(s.lazy(() => actionabilityBriefEventDtoSchema)),
     signals: s.optional(s.array(s.lazy(() => briefSignalDtoSchema))),
     earningsAvailable: s.defaulted(s.boolean(), false),
     _keysMap: {

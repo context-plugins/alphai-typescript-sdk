@@ -6,16 +6,16 @@ import type { RawClient } from "../core/raw-client.js";
 import type { ErrorDecoders } from "../core/response-decoder.js";
 import * as s from "../core/validation/index.js";
 import type { Schema } from "../core/validation/schema.js";
-import {
-  apiSymbolsEarningsLatestResponseSchema,
-  type ApiSymbolsEarningsLatestResponse,
-} from "../models/api-symbols-earnings-latest-response.js";
 import { errorSchema, type Error } from "../models/error.js";
+import {
+  latestEarningsPointerSchema,
+  type LatestEarningsPointer,
+} from "../models/latest-earnings-pointer.js";
 import { sectorSymbolsInternalSchema, type SectorSymbols } from "../models/sector-symbols.js";
 import {
-  side2GetApiSymbolsByTickerInsiderTradesSchema,
-  type Side2GetApiSymbolsByTickerInsiderTrades,
-} from "../models/side2-get-api-symbols-by-ticker-insider-trades.js";
+  SideGetApiSymbolsByTickerInsiderTrades,
+  sideGetApiSymbolsByTickerInsiderTradesSchema,
+} from "../models/side-get-api-symbols-by-ticker-insider-trades.js";
 import { symbolDirectorySchema, type SymbolDirectory } from "../models/symbol-directory.js";
 import { symbolPeersSchema, type SymbolPeers } from "../models/symbol-peers.js";
 import { symbolInternalSchema, type Symbol } from "../models/symbol.js";
@@ -27,7 +27,10 @@ import {
   tickerInsiderSummaryInternalSchema,
   type TickerInsiderSummary,
 } from "../models/ticker-insider-summary.js";
-import { tickerInsiderTradesSchema, type TickerInsiderTrades } from "../models/ticker-insider-trades.js";
+import {
+  tickerInsiderTradesInternalSchema,
+  type TickerInsiderTrades,
+} from "../models/ticker-insider-trades.js";
 import {
   tickerSentimentSummarySchema,
   type TickerSentimentSummary,
@@ -49,7 +52,7 @@ export class Symbols {
   }
 
   /**
-   * getApiSymbols
+   * List active tickers
    *
    * @remarks
    * All active symbols (US equities, US exchange-traded funds, crypto, and foreign listings),
@@ -63,7 +66,7 @@ export class Symbols {
    * @throws {@link Symbols.GetApiSymbolsError} when the API answers with an error status — narrow
    * on `err.payload.kind`
    *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
+   * @throws {@link AlphaiError} when no usable response was produced: a connection failure, a
    * timeout, a body that would not decode, a value that would not encode, or a credential that
    * could not be obtained
    */
@@ -94,7 +97,7 @@ export class Symbols {
   }
 
   /**
-   * getApiSymbolsByTicker
+   * Symbol detail
    *
    * @returns Symbol with extended metadata. Resolves delisted symbols too: check `status`, and
    * `renamed_to` for the successor ticker when the company continues under a new symbol.
@@ -102,7 +105,7 @@ export class Symbols {
    * @throws {@link Symbols.GetApiSymbolsByTickerError} when the API answers with an error status —
    * narrow on `err.payload.kind`
    *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
+   * @throws {@link AlphaiError} when no usable response was produced: a connection failure, a
    * timeout, a body that would not decode, a value that would not encode, or a credential that
    * could not be obtained
    */
@@ -129,7 +132,7 @@ export class Symbols {
   }
 
   /**
-   * getApiSymbolsByTickerEarnings
+   * AlphAI earnings reads for one ticker, plus its next report date
    *
    * @remarks
    * Every published AlphAI earnings read for the ticker, newest first, and the date of its next
@@ -154,7 +157,7 @@ export class Symbols {
    * @throws {@link Symbols.GetApiSymbolsByTickerEarningsError} when the API answers with an error
    * status — narrow on `err.payload.kind`
    *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
+   * @throws {@link AlphaiError} when no usable response was produced: a connection failure, a
    * timeout, a body that would not decode, a value that would not encode, or a credential that
    * could not be obtained
    */
@@ -181,7 +184,7 @@ export class Symbols {
   }
 
   /**
-   * getApiSymbolsByTickerEarningsLatest
+   * Most recent AlphAI earnings read for one ticker
    *
    * @remarks
    * A pointer to the ticker's most recent published earnings read (SEC 8-K item 2.02, or a foreign
@@ -194,14 +197,14 @@ export class Symbols {
    * @throws {@link Symbols.GetApiSymbolsByTickerEarningsLatestError} when the API answers with an
    * error status — narrow on `err.payload.kind`
    *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
+   * @throws {@link AlphaiError} when no usable response was produced: a connection failure, a
    * timeout, a body that would not decode, a value that would not encode, or a credential that
    * could not be obtained
    */
   getApiSymbolsByTickerEarningsLatest(
     request: Symbols.GetApiSymbolsByTickerEarningsLatestRequest,
     options?: RequestOptions,
-  ): ApiPromise<ApiSymbolsEarningsLatestResponse, Symbols.GetApiSymbolsByTickerEarningsLatestError> {
+  ): ApiPromise<LatestEarningsPointer, Symbols.GetApiSymbolsByTickerEarningsLatestError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -213,7 +216,7 @@ export class Symbols {
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: apiSymbolsEarningsLatestResponseSchema },
+        success: { kind: "json", schema: latestEarningsPointerSchema },
         errorFactory: Symbols.GetApiSymbolsByTickerEarningsLatestError,
       },
       options,
@@ -221,7 +224,7 @@ export class Symbols {
   }
 
   /**
-   * getApiSymbolsByTickerInsiderSummary
+   * 30-day insider-transaction rollup for one ticker
    *
    * @remarks
    * Aggregated SEC Form 4 activity over the trailing 30 days: buy/sell transaction counts, dollar
@@ -234,7 +237,7 @@ export class Symbols {
    * @throws {@link Symbols.GetApiSymbolsByTickerInsiderSummaryError} when the API answers with an
    * error status — narrow on `err.payload.kind`
    *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
+   * @throws {@link AlphaiError} when no usable response was produced: a connection failure, a
    * timeout, a body that would not decode, a value that would not encode, or a credential that
    * could not be obtained
    */
@@ -261,7 +264,7 @@ export class Symbols {
   }
 
   /**
-   * getApiSymbolsByTickerInsiderTrades
+   * Form 4 event history and chart aggregates for one ticker
    *
    * @remarks
    * The complete per-ticker insider-trading payload behind alphai.io/stock/{ticker}/insider-trades:
@@ -287,7 +290,7 @@ export class Symbols {
    * @throws {@link Symbols.GetApiSymbolsByTickerInsiderTradesError} when the API answers with an
    * error status — narrow on `err.payload.kind`
    *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
+   * @throws {@link AlphaiError} when no usable response was produced: a connection failure, a
    * timeout, a body that would not decode, a value that would not encode, or a credential that
    * could not be obtained
    */
@@ -305,7 +308,10 @@ export class Symbols {
           {
             name: "side",
             value: request.side,
-            schema: s.optional(s.lazy(() => side2GetApiSymbolsByTickerInsiderTradesSchema)),
+            schema: s.defaulted(
+              sideGetApiSymbolsByTickerInsiderTradesSchema,
+              SideGetApiSymbolsByTickerInsiderTrades.All,
+            ),
           },
           { name: "cursor", value: request.cursor, schema: s.optional(s.string()) },
           { name: "page_size", value: request.pageSize, schema: s.defaulted(s.int(), 20) },
@@ -314,7 +320,7 @@ export class Symbols {
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: tickerInsiderTradesSchema },
+        success: { kind: "json", schema: tickerInsiderTradesInternalSchema },
         errorFactory: Symbols.GetApiSymbolsByTickerInsiderTradesError,
       },
       options,
@@ -322,7 +328,7 @@ export class Symbols {
   }
 
   /**
-   * getApiSymbolsByTickerPeers
+   * Related tickers for one ticker
    *
    * @remarks
    * Other companies in the same industry (widening to the broader sector when the industry is thin)
@@ -335,7 +341,7 @@ export class Symbols {
    * @throws {@link Symbols.GetApiSymbolsByTickerPeersError} when the API answers with an error
    * status — narrow on `err.payload.kind`
    *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
+   * @throws {@link AlphaiError} when no usable response was produced: a connection failure, a
    * timeout, a body that would not decode, a value that would not encode, or a credential that
    * could not be obtained
    */
@@ -362,7 +368,7 @@ export class Symbols {
   }
 
   /**
-   * getApiSymbolsByTickerSentimentSummary
+   * 7-day AI sentiment rollup for one ticker
    *
    * @remarks
    * Counts of bullish / neutral / bearish per-ticker sentiment calls from the enriched news flow,
@@ -377,7 +383,7 @@ export class Symbols {
    * @throws {@link Symbols.GetApiSymbolsByTickerSentimentSummaryError} when the API answers with an
    * error status — narrow on `err.payload.kind`
    *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
+   * @throws {@link AlphaiError} when no usable response was produced: a connection failure, a
    * timeout, a body that would not decode, a value that would not encode, or a credential that
    * could not be obtained
    */
@@ -404,7 +410,7 @@ export class Symbols {
   }
 
   /**
-   * getApiSymbolsDirectory
+   * Stock directory — most-covered tickers and sector cards
    *
    * @remarks
    * The hub index behind /stocks: the globally most-covered tickers over the trailing window, plus
@@ -415,7 +421,7 @@ export class Symbols {
    * @throws {@link Symbols.GetApiSymbolsDirectoryError} when the API answers with an error status —
    * narrow on `err.payload.kind`
    *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
+   * @throws {@link AlphaiError} when no usable response was produced: a connection failure, a
    * timeout, a body that would not decode, a value that would not encode, or a credential that
    * could not be obtained
    */
@@ -441,7 +447,7 @@ export class Symbols {
   }
 
   /**
-   * getApiSymbolsSectorsBySlug
+   * One sector's most-covered tickers
    *
    * @remarks
    * The tickers in a sector (by slug, e.g. `financial-services`), ranked by recent enriched-news
@@ -456,7 +462,7 @@ export class Symbols {
    * @throws {@link Symbols.GetApiSymbolsSectorsBySlugError} when the API answers with an error
    * status — narrow on `err.payload.kind`
    *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
+   * @throws {@link AlphaiError} when no usable response was produced: a connection failure, a
    * timeout, a body that would not decode, a value that would not encode, or a credential that
    * could not be obtained
    */
@@ -648,8 +654,10 @@ export namespace Symbols {
     /**
      * Filters the paginated `events` list only; the first page's aggregates always cover both
      * sides.
+     *
+     * @default SideGetApiSymbolsByTickerInsiderTrades.All
      */
-    side?: Side2GetApiSymbolsByTickerInsiderTrades;
+    side?: SideGetApiSymbolsByTickerInsiderTrades;
     /**
      * Opaque keyset cursor from a prior response's `next_cursor`. Omit it for the newest page, the
      * only one carrying the aggregates.
@@ -668,7 +676,10 @@ export namespace Symbols {
     s.lazySchema(() =>
       s.object<GetApiSymbolsByTickerInsiderTradesRequest>({
         ticker: s.string().check(s.pattern("^[A-Z0-9][A-Z0-9.\\-]{0,19}$")),
-        side: s.optional(s.lazy(() => side2GetApiSymbolsByTickerInsiderTradesSchema)),
+        side: s.defaulted(
+          sideGetApiSymbolsByTickerInsiderTradesSchema,
+          SideGetApiSymbolsByTickerInsiderTrades.All,
+        ),
         cursor: s.optional(s.string()),
         pageSize: s.defaulted(s.int().check(s.gte(1), s.lte(200)), 20),
       }),

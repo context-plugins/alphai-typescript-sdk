@@ -8,10 +8,7 @@ import type { EnumSchema } from "../core/validation/schema.js";
  * when it names one scale for its tables. Per-share and percentage figures are `ones`; a per-unit
  * metric (revenue per customer, a price per ounce) never takes a table's scale. Null means the
  * filing did not say — treat `numeric` as unscaled at your own risk rather than assume millions.
- * Added 2026-09-12; the rules were tightened and every stored read recomputed on 2026-10-01., The
- * multiplier `numeric` is expressed in, by the same rules as a `key_metrics` row. A bare segment
- * figure takes the table header's scale only when the segments then fit under the read's own
- * revenue line; otherwise null. Added 2026-10-01 to every stored read.
+ * Added 2026-09-12; the rules were tightened and every stored read recomputed on 2026-10-01.
  */
 export const Scale = {
   Ones: "ones",

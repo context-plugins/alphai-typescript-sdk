@@ -9,22 +9,14 @@ type SdkClientOptions = ServerOptions & {
    * `Authorization: Bearer …`.
    *
    * @remarks
-   * Unset, it is read from `ALPHAAI_API_KEY`.
+   * Unset, it is read from `ALPHAI_API_KEY`.
    */
   readonly apiKey?: SecretProvider | undefined;
 };
 
 type ServerOptions = {
+  /** Production (API host — key required) */
   readonly serverOptions?: {
-    /** Production (API host — key required) */
-    default?: {
-      baseUrl?: string;
-    };
-    /** Production (API host — key required) */
-    secondary?: {
-      baseUrl?: string;
-      /** @default "www.example.com" */
-      defaultHost?: string;
-    };
+    baseUrl?: string;
   };
 };

@@ -6,9 +6,9 @@ import type { RawClient } from "../core/raw-client.js";
 import type { ErrorDecoders } from "../core/response-decoder.js";
 import * as s from "../core/validation/index.js";
 import type { Schema } from "../core/validation/schema.js";
-import { apiStoriesResponseSchema, type ApiStoriesResponse } from "../models/api-stories-response.js";
 import { errorSchema, type Error } from "../models/error.js";
 import { storiesPageInternalSchema, type StoriesPage } from "../models/stories-page.js";
+import { storyLookupInternalSchema, type StoryLookup } from "../models/story-lookup.js";
 import { storyMaterialsInternalSchema, type StoryMaterials } from "../models/story-materials.js";
 import { topStoriesInternalSchema, type TopStories } from "../models/top-stories.js";
 import type { Servers } from "../servers.js";
@@ -28,7 +28,7 @@ export class Stories {
   }
 
   /**
-   * getApiStories
+   * Latest stories (cursor-paginated)
    *
    * @remarks
    * Stories newest-first by the time of their latest article (`last_material_at`): stories with a
@@ -46,7 +46,7 @@ export class Stories {
    * @throws {@link Stories.GetApiStoriesError} when the API answers with an error status — narrow
    * on `err.payload.kind`
    *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
+   * @throws {@link AlphaiError} when no usable response was produced: a connection failure, a
    * timeout, a body that would not decode, a value that would not encode, or a credential that
    * could not be obtained
    */
@@ -76,7 +76,7 @@ export class Stories {
   }
 
   /**
-   * getApiStoriesByStoryId
+   * Get a story by its id
    *
    * @remarks
    * One story — the summary AlphAI wrote from its articles, the key facts each with the publisher
@@ -111,14 +111,14 @@ export class Stories {
    * @throws {@link Stories.GetApiStoriesByStoryIdError} when the API answers with an error status —
    * narrow on `err.payload.kind`
    *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
+   * @throws {@link AlphaiError} when no usable response was produced: a connection failure, a
    * timeout, a body that would not decode, a value that would not encode, or a credential that
    * could not be obtained
    */
   getApiStoriesByStoryId(
     request: Stories.GetApiStoriesByStoryIdRequest,
     options?: RequestOptions,
-  ): ApiPromise<ApiStoriesResponse, Stories.GetApiStoriesByStoryIdError> {
+  ): ApiPromise<StoryLookup, Stories.GetApiStoriesByStoryIdError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -130,7 +130,7 @@ export class Stories {
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: apiStoriesResponseSchema },
+        success: { kind: "json", schema: storyLookupInternalSchema },
         errorFactory: Stories.GetApiStoriesByStoryIdError,
       },
       options,
@@ -138,7 +138,7 @@ export class Stories {
   }
 
   /**
-   * getApiStoriesByStoryIdMaterials
+   * A story's articles (cursor-paginated)
    *
    * @remarks
    * Every article behind a story, oldest first — the materials the summary was written from and the
@@ -154,7 +154,7 @@ export class Stories {
    * @throws {@link Stories.GetApiStoriesByStoryIdMaterialsError} when the API answers with an error
    * status — narrow on `err.payload.kind`
    *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
+   * @throws {@link AlphaiError} when no usable response was produced: a connection failure, a
    * timeout, a body that would not decode, a value that would not encode, or a credential that
    * could not be obtained
    */
@@ -184,7 +184,7 @@ export class Stories {
   }
 
   /**
-   * getApiStoriesTop
+   * Top stories (last 48h)
    *
    * @remarks
    * The strongest stories of the trailing 48 hours, ranked: a story's `importance` plus a coverage
@@ -204,7 +204,7 @@ export class Stories {
    * @throws {@link Stories.GetApiStoriesTopError} when the API answers with an error status —
    * narrow on `err.payload.kind`
    *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
+   * @throws {@link AlphaiError} when no usable response was produced: a connection failure, a
    * timeout, a body that would not decode, a value that would not encode, or a credential that
    * could not be obtained
    */

@@ -1,20 +1,34 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
-import { identityScopeSchema, type IdentityScope } from "./identity-scope.js";
-import { maxAgeSecondsSchema, type MaxAgeSeconds } from "./max-age-seconds.js";
-import { reason11Schema, type Reason11 } from "./reason11.js";
-import { status2Schema, type Status2 } from "./status2.js";
+import { IdentityScope, identityScopeSchema } from "./identity-scope.js";
+import { MaxAgeSeconds, maxAgeSecondsSchema } from "./max-age-seconds.js";
+import {
+  StatusRadarContextSummary,
+  statusRadarContextSummarySchema,
+} from "./status-radar-context-summary.js";
+import { ageSecondsSchema, type AgeSeconds } from "./unions/age-seconds.js";
+import { asOfSchema, type AsOf } from "./unions/as-of.js";
+import { clusterLookbackDaysSchema, type ClusterLookbackDays } from "./unions/cluster-lookback-days.js";
+import { filingsLookbackDaysSchema, type FilingsLookbackDays } from "./unions/filings-lookback-days.js";
+import { generatedAtSchema, type GeneratedAt } from "./unions/generated-at.js";
+import {
+  reasonRadarContextSummarySchema,
+  type ReasonRadarContextSummary,
+} from "./unions/reason-radar-context-summary.js";
 
 /** Context availability and timing for the selected snapshot, without ticker data. */
 export type RadarContextSummary = {
-  status?: Status2;
-  reason?: Reason11;
-  asOf?: Date;
-  generatedAt?: Date;
-  ageSeconds?: number;
+  /** @default StatusRadarContextSummary.Unavailable */
+  status?: StatusRadarContextSummary;
+  reason?: ReasonRadarContextSummary;
+  asOf?: AsOf;
+  generatedAt?: GeneratedAt;
+  ageSeconds?: AgeSeconds;
+  /** @default MaxAgeSeconds._300 */
   maxAgeSeconds?: MaxAgeSeconds;
-  filingsLookbackDays?: number;
-  clusterLookbackDays?: number;
+  filingsLookbackDays?: FilingsLookbackDays;
+  clusterLookbackDays?: ClusterLookbackDays;
+  /** @default IdentityScope.IssuerCik */
   identityScope?: IdentityScope;
   /** @default false */
   pointInTime?: boolean;
@@ -24,15 +38,15 @@ export type RadarContextSummary = {
 
 export const radarContextSummarySchema: Schema<RadarContextSummary> = s.object<RadarContextSummary>(
   {
-    status: s.optional(s.lazy(() => status2Schema)),
-    reason: s.optional(s.lazy(() => reason11Schema)),
-    asOf: s.optional(s.dateTime()),
-    generatedAt: s.optional(s.dateTime()),
-    ageSeconds: s.optional(s.int()),
-    maxAgeSeconds: s.optional(s.lazy(() => maxAgeSecondsSchema)),
-    filingsLookbackDays: s.optional(s.int()),
-    clusterLookbackDays: s.optional(s.int()),
-    identityScope: s.optional(s.lazy(() => identityScopeSchema)),
+    status: s.defaulted(statusRadarContextSummarySchema, StatusRadarContextSummary.Unavailable),
+    reason: s.optional(s.lazy(() => reasonRadarContextSummarySchema)),
+    asOf: s.optional(s.lazy(() => asOfSchema)),
+    generatedAt: s.optional(s.lazy(() => generatedAtSchema)),
+    ageSeconds: s.optional(s.lazy(() => ageSecondsSchema)),
+    maxAgeSeconds: s.defaulted(maxAgeSecondsSchema, MaxAgeSeconds._300),
+    filingsLookbackDays: s.optional(s.lazy(() => filingsLookbackDaysSchema)),
+    clusterLookbackDays: s.optional(s.lazy(() => clusterLookbackDaysSchema)),
+    identityScope: s.defaulted(identityScopeSchema, IdentityScope.IssuerCik),
     pointInTime: s.defaulted(s.boolean(), false),
     _keysMap: {
       asOf: "as_of",

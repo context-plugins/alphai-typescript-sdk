@@ -44,6 +44,11 @@ export type Story = {
    * move it. The freshness Top stories rank by.
    */
   updatedAt: Date | null;
+  /**
+   * `published`: the summary covers every article the story had when it was written. `stale`:
+   * articles joined since; the rewrite is queued. `preparing`: no summary yet — the texts are the
+   * lead article's own.
+   */
   summaryState: SummaryState;
   /** Why the event matters to the market, one short paragraph. Empty in `preparing` state. */
   whyItMatters: string;

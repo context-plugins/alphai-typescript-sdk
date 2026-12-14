@@ -5,6 +5,11 @@ import {
   insiderTradesMonthBucketSchema,
   type InsiderTradesMonthBucket,
 } from "./insider-trades-month-bucket.js";
+import {
+  insiderTradesSummaryInternalSchema,
+  insiderTradesSummarySchema,
+  type InsiderTradesSummary,
+} from "./insider-trades-summary.js";
 import { insiderTradesWeekBucketSchema, type InsiderTradesWeekBucket } from "./insider-trades-week-bucket.js";
 
 export type TickerInsiderTrades = {
@@ -14,7 +19,8 @@ export type TickerInsiderTrades = {
    * it. `null` when nothing is recorded.
    */
   coverageStart?: string | null;
-  summary?: unknown;
+  /** First page only; `null` on cursor pages. */
+  summary?: InsiderTradesSummary | null;
   /**
    * Calendar-month buckets, zero-filled up to the current month and capped to the trailing 12
    * months. First page only; `null` on cursor pages.
@@ -38,22 +44,34 @@ export type TickerInsiderTrades = {
   additionalProperties?: Record<string, JsonValue>;
 };
 
-export const tickerInsiderTradesSchema: Schema<TickerInsiderTrades> = s.object<TickerInsiderTrades>(
-  {
-    ticker: s.string(),
-    coverageStart: s.optionalNullable(s.dateOnly()),
-    summary: s.optional(s.unknown()),
-    series: s.optionalNullable(s.array(s.lazy(() => insiderTradesMonthBucketSchema))),
-    seriesWeekly: s.optionalNullable(s.array(s.lazy(() => insiderTradesWeekBucketSchema))),
-    chartEvents: s.optionalNullable(s.array(s.lazy(() => insiderTradeEventSchema))),
-    events: s.array(s.lazy(() => insiderTradeEventSchema)),
-    nextCursor: s.nullable(s.string()),
-    _keysMap: {
-      coverageStart: "coverage_start",
-      seriesWeekly: "series_weekly",
-      chartEvents: "chart_events",
-      nextCursor: "next_cursor",
-    },
+const tickerInsiderTradesProperties: s.Shape<TickerInsiderTrades> = {
+  ticker: s.string(),
+  coverageStart: s.optionalNullable(s.dateOnly()),
+  summary: s.optionalNullable(s.lazy(() => insiderTradesSummaryInternalSchema)),
+  series: s.optionalNullable(s.array(s.lazy(() => insiderTradesMonthBucketSchema))),
+  seriesWeekly: s.optionalNullable(s.array(s.lazy(() => insiderTradesWeekBucketSchema))),
+  chartEvents: s.optionalNullable(s.array(s.lazy(() => insiderTradeEventSchema))),
+  events: s.array(s.lazy(() => insiderTradeEventSchema)),
+  nextCursor: s.nullable(s.string()),
+  _keysMap: {
+    coverageStart: "coverage_start",
+    seriesWeekly: "series_weekly",
+    chartEvents: "chart_events",
+    nextCursor: "next_cursor",
   },
+};
+
+export const tickerInsiderTradesInternalSchema: Schema<TickerInsiderTrades> = s.object<TickerInsiderTrades>(
+  tickerInsiderTradesProperties,
   { additionalProperties: s.json() },
+);
+
+export const tickerInsiderTradesSchema: Schema<TickerInsiderTrades> = s.lazySchema(() =>
+  s.object<TickerInsiderTrades>(
+    {
+      ...tickerInsiderTradesProperties,
+      summary: s.optionalNullable(s.lazy(() => insiderTradesSummarySchema)),
+    },
+    { additionalProperties: s.json() },
+  ),
 );

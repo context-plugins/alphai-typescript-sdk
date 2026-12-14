@@ -9,6 +9,6 @@ export type AuthSchemes = {
 
 export function buildAuthSchemes(options: ClientOptions): AuthSchemes {
   return {
-    apiKey: bearerAuth("apiKey", options.apiKey ?? environmentVariable("ALPHAAI_API_KEY")),
+    apiKey: bearerAuth("apiKey", options.apiKey ?? environmentVariable("ALPHAI_API_KEY")),
   };
 }

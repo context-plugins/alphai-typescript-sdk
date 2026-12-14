@@ -1,17 +1,35 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
+import { earningsReportSchema, type EarningsReport } from "./earnings-report.js";
+import { eightKFilingInternalSchema, eightKFilingSchema, type EightKFiling } from "./eight-kfiling.js";
 import {
   enrichedArticleInternalSchema,
   enrichedArticleSchema,
   type EnrichedArticle,
 } from "./enriched-article.js";
-import { originalInternalSchema, originalSchema, type Original } from "./original.js";
+import { insiderEventSchema, type InsiderEvent } from "./insider-event.js";
+import {
+  originalArticleInternalSchema,
+  originalArticleSchema,
+  type OriginalArticle,
+} from "./original-article.js";
+import { searchMatchSchema, type SearchMatch } from "./search-match.js";
 
 export type RichNewsArticle = {
-  original: Original;
+  /** The article as fetched from the source. `raw_text` is intentionally NOT exposed here. */
+  original: OriginalArticle;
   enrichment: EnrichedArticle;
-  searchMatch?: unknown;
-  earnings?: unknown;
+  /**
+   * Present only on `/api/news/search/` rows — how this article matched the query. `null` on every
+   * other endpoint.
+   */
+  searchMatch?: SearchMatch | null;
+  /**
+   * AlphAI's structured read of the company's SEC earnings filing (8-K item 2.02, or a foreign
+   * private issuer's 6-K earnings release). Present only on a major ticker's earnings article whose
+   * figures cleared a cross-check against the filing text; null on every other article.
+   */
+  earnings?: EarningsReport | null;
   /**
    * The story this article belongs to: a permanent key, the same value for a given story on every
    * surface (`/api/news/`, search, trending, the MCP tools and `/api/stories/`) and across calls.
@@ -37,22 +55,33 @@ export type RichNewsArticle = {
    * first-appearance order, capped at 10. `null` in the default feed.
    */
   sources?: string[] | null;
-  insider?: unknown;
-  filing?: unknown;
+  /**
+   * `/api/news/insider/` and `/api/news/{uid}/` — the structured SEC Form 4 event block, on every
+   * row whose source is a Form 4. `null` on every other row, on the other endpoints, and on rows
+   * without paired transaction data.
+   */
+  insider?: InsiderEvent | null;
+  /**
+   * `/api/news/` and `/api/news/{uid}/` — the structured SEC 8-K filing block, present on every row
+   * whose source is an 8-K (`original.source` is `SEC EDGAR 8-K`; filter them with
+   * `source_type=sec_form8k` or `item=`). `null` on press, Form 4 and 6-K rows, on the other
+   * endpoints, and on the rare 8-K row without structured data.
+   */
+  filing?: EightKFiling | null;
   /** Properties the service sent or accepts beyond those declared. */
   additionalProperties?: Record<string, JsonValue>;
 };
 
 const richNewsArticleProperties: s.Shape<RichNewsArticle> = {
-  original: originalInternalSchema,
+  original: originalArticleInternalSchema,
   enrichment: enrichedArticleInternalSchema,
-  searchMatch: s.optional(s.unknown()),
-  earnings: s.optional(s.unknown()),
+  searchMatch: s.optionalNullable(s.lazy(() => searchMatchSchema)),
+  earnings: s.optionalNullable(s.lazy(() => earningsReportSchema)),
   storyId: s.optionalNullable(s.string()),
   sourcesCount: s.optionalNullable(s.int()),
   sources: s.optionalNullable(s.array(s.string())),
-  insider: s.optional(s.unknown()),
-  filing: s.optional(s.unknown()),
+  insider: s.optionalNullable(s.lazy(() => insiderEventSchema)),
+  filing: s.optionalNullable(s.lazy(() => eightKFilingInternalSchema)),
   _keysMap: {
     searchMatch: "search_match",
     storyId: "story_id",
@@ -69,8 +98,9 @@ export const richNewsArticleSchema: Schema<RichNewsArticle> = s.lazySchema(() =>
   s.object<RichNewsArticle>(
     {
       ...richNewsArticleProperties,
-      original: originalSchema,
+      original: originalArticleSchema,
       enrichment: enrichedArticleSchema,
+      filing: s.optionalNullable(s.lazy(() => eightKFilingSchema)),
     },
     { additionalProperties: s.json() },
   ),

@@ -23,7 +23,7 @@ export class CoverageApi {
   }
 
   /**
-   * getApiCoverage
+   * Coverage passport — what each data source holds, from when, with which caveats
    *
    * @remarks
    * One object per data source: `publisher_news` (the GDELT stream, RSS feeds and directly parsed
@@ -55,7 +55,7 @@ export class CoverageApi {
    * @throws {@link CoverageApi.GetApiCoverageError} when the API answers with an error status —
    * narrow on `err.payload.kind`
    *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
+   * @throws {@link AlphaiError} when no usable response was produced: a connection failure, a
    * timeout, a body that would not decode, a value that would not encode, or a credential that
    * could not be obtained
    */

@@ -4,7 +4,7 @@
 
 Accessor: `client.news` · Source: `src/resources/news.ts` · 9 operations · Request and error types: namespace `News`
 
-**Type sources**: every type an operation names, with the file that declares it and the schema value exported beside it. Import every name from `alphaai`; the `Source` path is where to **read** the shape, never what to import. `ApiError`, the runtime error family and the file vocabulary are excluded — see sdk-map.md.
+**Type sources**: every type an operation names, with the file that declares it and the schema value exported beside it. Import every name from `alphai`; the `Source` path is where to **read** the shape, never what to import. `ApiError`, the runtime error family and the file vocabulary are excluded — see sdk-map.md.
 
 ### getApiNews
 
@@ -13,7 +13,7 @@ Accessor: `client.news` · Source: `src/resources/news.ts` · 9 operations · Re
 - **Auth**: `apiKey`
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `NewsPagination`
-- **Error**: `AlphaaiError` with `kind: "api"`, an instance of `News.GetApiNewsError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error**: `AlphaiError` with `kind: "api"`, an instance of `News.GetApiNewsError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"error400"` [400] no body · `"error"` [403] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"error4"` [409] `Error` · `"error5"` [503] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `News.GetApiNewsRequest` (13):
@@ -26,9 +26,9 @@ Accessor: `client.news` · Source: `src/resources/news.ts` · 9 operations · Re
 | `excludeCategories` | `query` | `exclude_categories` | `NewsCategory[]` | no | — |
 | `minRelevance` | `query` | `min_relevance` | `number` | no | `4` |
 | `pageSize` | `query` | `page_size` | `number` | no | `10` |
-| `collapse` | `query` | — | `CollapseGetApiNews` | no | — |
+| `collapse` | `query` | — | `Collapse` | no | — |
 | `collapseStories` | `query` | `collapse_stories` | `boolean` | no | `false` |
-| `sort` | `query` | — | `Sort1GetApiNews` | no | — |
+| `sort` | `query` | — | `SortIngested` | no | `SortIngested.Published` |
 | `fromDate` | `query` | `from_date` | `Date` (date-time) | no | — |
 | `toDate` | `query` | `to_date` | `Date` (date-time) | no | — |
 | `sourceType` | `query` | `source_type` | `NewsSourceType[]` | no | — |
@@ -37,8 +37,8 @@ Accessor: `client.news` · Source: `src/resources/news.ts` · 9 operations · Re
 | Type | Schema value | Source |
 | --- | --- | --- |
 | `NewsCategory` | `newsCategorySchema` | `src/models/news-category.ts` |
-| `CollapseGetApiNews` | `collapseGetApiNewsSchema` | `src/models/collapse-get-api-news.ts` |
-| `Sort1GetApiNews` | `sort1GetApiNewsSchema` | `src/models/sort1-get-api-news.ts` |
+| `Collapse` | `collapseSchema` | `src/models/collapse.ts` |
+| `SortIngested` | `sortIngestedSchema` | `src/models/sort-ingested.ts` |
 | `NewsSourceType` | `newsSourceTypeSchema` | `src/models/news-source-type.ts` |
 | `NewsPagination` | `newsPaginationSchema` | `src/models/news-pagination.ts` |
 | `Error` | `errorSchema` | `src/models/error.ts` |
@@ -50,7 +50,7 @@ Accessor: `client.news` · Source: `src/resources/news.ts` · 9 operations · Re
 - **Auth**: `apiKey`
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `WatchlistBriefDto`
-- **Error**: `AlphaaiError` with `kind: "api"`, an instance of `News.GetApiNewsBriefError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error**: `AlphaiError` with `kind: "api"`, an instance of `News.GetApiNewsBriefError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"error400"` [400] no body · `"error"` [401] `Error` · `"error2"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `News.GetApiNewsBriefRequest` (3):
@@ -73,7 +73,7 @@ Accessor: `client.news` · Source: `src/resources/news.ts` · 9 operations · Re
 - **Auth**: `apiKey`
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `RichNewsArticle`
-- **Error**: `AlphaaiError` with `kind: "api"`, an instance of `News.GetApiNewsByUidError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error**: `AlphaiError` with `kind: "api"`, an instance of `News.GetApiNewsByUidError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"error"` [404] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `News.GetApiNewsByUidRequest` (1):
@@ -94,7 +94,7 @@ Accessor: `client.news` · Source: `src/resources/news.ts` · 9 operations · Re
 - **Auth**: `apiKey`
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiNewsRelatedResponse`
-- **Error**: `AlphaaiError` with `kind: "api"`, an instance of `News.GetApiNewsByUidRelatedError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error**: `AlphaiError` with `kind: "api"`, an instance of `News.GetApiNewsByUidRelatedError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"error"` [404] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `News.GetApiNewsByUidRelatedRequest` (1):
@@ -115,7 +115,7 @@ Accessor: `client.news` · Source: `src/resources/news.ts` · 9 operations · Re
 - **Auth**: `apiKey`
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `NewsPagination`
-- **Error**: `AlphaaiError` with `kind: "api"`, an instance of `News.GetApiNewsInsiderError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error**: `AlphaiError` with `kind: "api"`, an instance of `News.GetApiNewsInsiderError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"error400"` [400] no body · `"error"` [403] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"error4"` [409] `Error` · `"error5"` [503] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `News.GetApiNewsInsiderRequest` (9):
@@ -127,15 +127,15 @@ Accessor: `client.news` · Source: `src/resources/news.ts` · 9 operations · Re
 | `minRelevance` | `query` | `min_relevance` | `number` | no | `4` |
 | `is10B51` | `query` | `is_10b5_1` | `boolean` | no | — |
 | `pageSize` | `query` | `page_size` | `number` | no | `10` |
-| `sort` | `query` | — | `Sort1GetApiNewsInsider` | no | — |
+| `sort` | `query` | — | `SortIngested` | no | `SortIngested.Published` |
 | `fromDate` | `query` | `from_date` | `Date` (date-time) | no | — |
 | `toDate` | `query` | `to_date` | `Date` (date-time) | no | — |
-| `format` | `query` | — | `FormatGetApiNewsInsider` | no | — |
+| `format` | `query` | — | `Format` | no | `Format.Json` |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `Sort1GetApiNewsInsider` | `sort1GetApiNewsInsiderSchema` | `src/models/sort1-get-api-news-insider.ts` |
-| `FormatGetApiNewsInsider` | `formatGetApiNewsInsiderSchema` | `src/models/format-get-api-news-insider.ts` |
+| `SortIngested` | `sortIngestedSchema` | `src/models/sort-ingested.ts` |
+| `Format` | `formatSchema` | `src/models/format.ts` |
 | `NewsPagination` | `newsPaginationSchema` | `src/models/news-pagination.ts` |
 | `Error` | `errorSchema` | `src/models/error.ts` |
 
@@ -146,7 +146,7 @@ Accessor: `client.news` · Source: `src/resources/news.ts` · 9 operations · Re
 - **Auth**: `apiKey`
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `InsiderClustersPage`
-- **Error**: `AlphaaiError` with `kind: "api"`, an instance of `News.GetApiNewsInsiderClustersError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error**: `AlphaiError` with `kind: "api"`, an instance of `News.GetApiNewsInsiderClustersError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"error400"` [400] no body · `"error"` [403] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `News.GetApiNewsInsiderClustersRequest` (8):
@@ -156,16 +156,16 @@ Accessor: `client.news` · Source: `src/resources/news.ts` · 9 operations · Re
 | `days` | `query` | — | `number` | no | `30` |
 | `minBuyers` | `query` | `min_buyers` | `number` | no | `2` |
 | `minUsd` | `query` | `min_usd` | `number` | no | — |
-| `pattern` | `query` | — | `Pattern1GetApiNewsInsiderClusters` | no | — |
+| `pattern` | `query` | — | `PatternGetApiNewsInsiderClusters` | no | `PatternGetApiNewsInsiderClusters.OpenMarket` |
 | `symbol` | `query` | — | `string` | no | — |
-| `sort` | `query` | — | `Sort3GetApiNewsInsiderClusters` | no | — |
+| `sort` | `query` | — | `SortGetApiNewsInsiderClusters` | no | `SortGetApiNewsInsiderClusters.Recent` |
 | `cursor` | `query` | — | `string` | no | — |
 | `pageSize` | `query` | `page_size` | `number` | no | `10` |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `Pattern1GetApiNewsInsiderClusters` | `pattern1GetApiNewsInsiderClustersSchema` | `src/models/pattern1-get-api-news-insider-clusters.ts` |
-| `Sort3GetApiNewsInsiderClusters` | `sort3GetApiNewsInsiderClustersSchema` | `src/models/sort3-get-api-news-insider-clusters.ts` |
+| `PatternGetApiNewsInsiderClusters` | `patternGetApiNewsInsiderClustersSchema` | `src/models/pattern-get-api-news-insider-clusters.ts` |
+| `SortGetApiNewsInsiderClusters` | `sortGetApiNewsInsiderClustersSchema` | `src/models/sort-get-api-news-insider-clusters.ts` |
 | `InsiderClustersPage` | `insiderClustersPageSchema` | `src/models/insider-clusters-page.ts` |
 | `Error` | `errorSchema` | `src/models/error.ts` |
 
@@ -176,7 +176,7 @@ Accessor: `client.news` · Source: `src/resources/news.ts` · 9 operations · Re
 - **Auth**: `apiKey`
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `NewsPagination`
-- **Error**: `AlphaaiError` with `kind: "api"`, an instance of `News.GetApiNewsMacroError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error**: `AlphaiError` with `kind: "api"`, an instance of `News.GetApiNewsMacroError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"error400"` [400] no body · `"error"` [403] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"error4"` [409] `Error` · `"error5"` [503] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `News.GetApiNewsMacroRequest` (7):
@@ -187,13 +187,13 @@ Accessor: `client.news` · Source: `src/resources/news.ts` · 9 operations · Re
 | `category` | `query` | — | `string` | no | — |
 | `minRelevance` | `query` | `min_relevance` | `number` | no | `4` |
 | `pageSize` | `query` | `page_size` | `number` | no | `10` |
-| `sort` | `query` | — | `Sort1GetApiNewsMacro` | no | — |
+| `sort` | `query` | — | `SortIngested` | no | `SortIngested.Published` |
 | `fromDate` | `query` | `from_date` | `Date` (date-time) | no | — |
 | `toDate` | `query` | `to_date` | `Date` (date-time) | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `Sort1GetApiNewsMacro` | `sort1GetApiNewsMacroSchema` | `src/models/sort1-get-api-news-macro.ts` |
+| `SortIngested` | `sortIngestedSchema` | `src/models/sort-ingested.ts` |
 | `NewsPagination` | `newsPaginationSchema` | `src/models/news-pagination.ts` |
 | `Error` | `errorSchema` | `src/models/error.ts` |
 
@@ -204,8 +204,8 @@ Accessor: `client.news` · Source: `src/resources/news.ts` · 9 operations · Re
 - **Auth**: `apiKey`
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `NewsSearchPage`
-- **Error**: `AlphaaiError` with `kind: "api"`, an instance of `News.GetApiNewsSearchError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error400"` [400] no body · `"error"` [401] `Error` · `"error2"` [403] `Error` · `"error3"` [429] `Error` · `"apiNewsSearch503Error1"` [503] `ApiNewsSearch503Error1` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error**: `AlphaiError` with `kind: "api"`, an instance of `News.GetApiNewsSearchError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error arms**: `"error400"` [400] no body · `"error"` [401] `Error` · `"error2"` [403] `Error` · `"error3"` [429] `Error` · `"apiNewsSearch503ErrorGetApiNewsSearch"` [503] `ApiNewsSearch503ErrorGetApiNewsSearch` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `News.GetApiNewsSearchRequest` (12):
 
@@ -219,7 +219,7 @@ Accessor: `client.news` · Source: `src/resources/news.ts` · 9 operations · Re
 | `item` | `query` | — | `string` | no | — |
 | `minRelevance` | `query` | `min_relevance` | `number` | no | `4` |
 | `pageSize` | `query` | `page_size` | `number` | no | `10` |
-| `collapse` | `query` | — | `CollapseGetApiNewsSearch` | no | — |
+| `collapse` | `query` | — | `Collapse` | no | — |
 | `collapseStories` | `query` | `collapse_stories` | `boolean` | no | `false` |
 | `fromDate` | `query` | `from_date` | `Date` (date-time) | no | — |
 | `toDate` | `query` | `to_date` | `Date` (date-time) | no | — |
@@ -228,10 +228,10 @@ Accessor: `client.news` · Source: `src/resources/news.ts` · 9 operations · Re
 | --- | --- | --- |
 | `NewsCategory` | `newsCategorySchema` | `src/models/news-category.ts` |
 | `SourceType` | `sourceTypeSchema` | `src/models/source-type.ts` |
-| `CollapseGetApiNewsSearch` | `collapseGetApiNewsSearchSchema` | `src/models/collapse-get-api-news-search.ts` |
+| `Collapse` | `collapseSchema` | `src/models/collapse.ts` |
 | `NewsSearchPage` | `newsSearchPageSchema` | `src/models/news-search-page.ts` |
 | `Error` | `errorSchema` | `src/models/error.ts` |
-| `ApiNewsSearch503Error1` | `apiNewsSearch503Error1Schema` | `src/models/api-news-search503-error1.ts` |
+| `ApiNewsSearch503ErrorGetApiNewsSearch` | `apiNewsSearch503ErrorGetApiNewsSearchSchema` | `src/models/api-news-search503-error-get-api-news-search.ts` |
 
 ### getApiNewsTrending
 
@@ -240,7 +240,7 @@ Accessor: `client.news` · Source: `src/resources/news.ts` · 9 operations · Re
 - **Auth**: `apiKey`
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `RichNewsArticle[]` — a bare `application/json` array; the success type *is* the array, not a wrapper model
-- **Error**: `AlphaaiError` with `kind: "api"`, an instance of `News.GetApiNewsTrendingError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error**: `AlphaiError` with `kind: "api"`, an instance of `News.GetApiNewsTrendingError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"error"` [401] `Error` · `"error2"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 | Type | Schema value | Source |

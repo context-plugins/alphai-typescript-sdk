@@ -4,7 +4,7 @@
 
 Accessor: `client.stories` · Source: `src/resources/stories.ts` · 4 operations · Request and error types: namespace `Stories`
 
-**Type sources**: every type an operation names, with the file that declares it and the schema value exported beside it. Import every name from `alphaai`; the `Source` path is where to **read** the shape, never what to import. `ApiError`, the runtime error family and the file vocabulary are excluded — see sdk-map.md.
+**Type sources**: every type an operation names, with the file that declares it and the schema value exported beside it. Import every name from `alphai`; the `Source` path is where to **read** the shape, never what to import. `ApiError`, the runtime error family and the file vocabulary are excluded — see sdk-map.md.
 
 ### getApiStories
 
@@ -13,7 +13,7 @@ Accessor: `client.stories` · Source: `src/resources/stories.ts` · 4 operations
 - **Auth**: `apiKey`
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `StoriesPage`
-- **Error**: `AlphaaiError` with `kind: "api"`, an instance of `Stories.GetApiStoriesError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error**: `AlphaiError` with `kind: "api"`, an instance of `Stories.GetApiStoriesError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"error400"` [400] no body · `"error"` [401] `Error` · `"error2"` [403] `Error` · `"error404"` [404] no body · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `Stories.GetApiStoriesRequest` (2):
@@ -30,12 +30,12 @@ Accessor: `client.stories` · Source: `src/resources/stories.ts` · 4 operations
 
 ### getApiStoriesByStoryId
 
-- **Signature**: `getApiStoriesByStoryId(request: Stories.GetApiStoriesByStoryIdRequest, options?: RequestOptions): ApiPromise<ApiStoriesResponse, Stories.GetApiStoriesByStoryIdError>`
+- **Signature**: `getApiStoriesByStoryId(request: Stories.GetApiStoriesByStoryIdRequest, options?: RequestOptions): ApiPromise<StoryLookup, Stories.GetApiStoriesByStoryIdError>`
 - **Wire**: `GET /api/stories/{story_id}/`
 - **Auth**: `apiKey`
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `ApiStoriesResponse`
-- **Error**: `AlphaaiError` with `kind: "api"`, an instance of `Stories.GetApiStoriesByStoryIdError` — **typed arms**, narrowed on `err.payload.kind`
+- **Returns**: `StoryLookup`
+- **Error**: `AlphaiError` with `kind: "api"`, an instance of `Stories.GetApiStoriesByStoryIdError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"error"` [401] `Error` · `"error2"` [403] `Error` · `"error404"` [404] no body · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `Stories.GetApiStoriesByStoryIdRequest` (1):
@@ -46,7 +46,7 @@ Accessor: `client.stories` · Source: `src/resources/stories.ts` · 4 operations
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `ApiStoriesResponse` | `apiStoriesResponseSchema` | `src/models/api-stories-response.ts` |
+| `StoryLookup` | `storyLookupSchema` | `src/models/story-lookup.ts` |
 | `Error` | `errorSchema` | `src/models/error.ts` |
 
 ### getApiStoriesByStoryIdMaterials
@@ -56,7 +56,7 @@ Accessor: `client.stories` · Source: `src/resources/stories.ts` · 4 operations
 - **Auth**: `apiKey`
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `StoryMaterials`
-- **Error**: `AlphaaiError` with `kind: "api"`, an instance of `Stories.GetApiStoriesByStoryIdMaterialsError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error**: `AlphaiError` with `kind: "api"`, an instance of `Stories.GetApiStoriesByStoryIdMaterialsError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"error400"` [400] no body · `"error"` [401] `Error` · `"error404"` [404] no body · `"error2"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `Stories.GetApiStoriesByStoryIdMaterialsRequest` (3):
@@ -79,7 +79,7 @@ Accessor: `client.stories` · Source: `src/resources/stories.ts` · 4 operations
 - **Auth**: `apiKey`
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `TopStories`
-- **Error**: `AlphaaiError` with `kind: "api"`, an instance of `Stories.GetApiStoriesTopError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error**: `AlphaiError` with `kind: "api"`, an instance of `Stories.GetApiStoriesTopError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"error"` [401] `Error` · `"error404"` [404] no body · `"error2"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 | Type | Schema value | Source |

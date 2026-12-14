@@ -5,6 +5,7 @@ import type { EnumSchema } from "../core/validation/schema.js";
 export const GroupKind = {
   Industry: "industry",
   Sector: "sector",
+  Member: "",
 } as const;
 export type GroupKind = (typeof GroupKind)[keyof typeof GroupKind] | (string & {});
 

@@ -1,14 +1,28 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
-import { allTimeInternalSchema, allTimeSchema, type AllTime } from "./all-time.js";
 import { insiderTradesTopInsiderSchema, type InsiderTradesTopInsider } from "./insider-trades-top-insider.js";
-import { last12MInternalSchema, last12MSchema, type Last12M } from "./last12-m.js";
-import { last3MInternalSchema, last3MSchema, type Last3M } from "./last3-m.js";
+import {
+  insiderTradesWindowInternalSchema,
+  insiderTradesWindowSchema,
+  type InsiderTradesWindow,
+} from "./insider-trades-window.js";
 
 export type InsiderTradesSummary = {
-  last3M: Last3M;
-  last12M: Last12M;
-  allTime: AllTime;
+  /**
+   * Event-level aggregates over one rolling window. Counts here are grouped EVENTS, not tranches,
+   * so they run lower than the transaction counts of `/api/symbols/{ticker}/insider-summary/`.
+   */
+  last3M: InsiderTradesWindow;
+  /**
+   * Event-level aggregates over one rolling window. Counts here are grouped EVENTS, not tranches,
+   * so they run lower than the transaction counts of `/api/symbols/{ticker}/insider-summary/`.
+   */
+  last12M: InsiderTradesWindow;
+  /**
+   * Event-level aggregates over one rolling window. Counts here are grouped EVENTS, not tranches,
+   * so they run lower than the transaction counts of `/api/symbols/{ticker}/insider-summary/`.
+   */
+  allTime: InsiderTradesWindow;
   /** Most active reporters of the last 12 months, at most five. */
   topInsiders: InsiderTradesTopInsider[];
   /** Properties the service sent or accepts beyond those declared. */
@@ -16,9 +30,9 @@ export type InsiderTradesSummary = {
 };
 
 const insiderTradesSummaryProperties: s.Shape<InsiderTradesSummary> = {
-  last3M: last3MInternalSchema,
-  last12M: last12MInternalSchema,
-  allTime: allTimeInternalSchema,
+  last3M: insiderTradesWindowInternalSchema,
+  last12M: insiderTradesWindowInternalSchema,
+  allTime: insiderTradesWindowInternalSchema,
   topInsiders: s.array(s.lazy(() => insiderTradesTopInsiderSchema)),
   _keysMap: {
     last3M: "last_3m",
@@ -35,9 +49,9 @@ export const insiderTradesSummarySchema: Schema<InsiderTradesSummary> = s.lazySc
   s.object<InsiderTradesSummary>(
     {
       ...insiderTradesSummaryProperties,
-      last3M: last3MSchema,
-      last12M: last12MSchema,
-      allTime: allTimeSchema,
+      last3M: insiderTradesWindowSchema,
+      last12M: insiderTradesWindowSchema,
+      allTime: insiderTradesWindowSchema,
     },
     { additionalProperties: s.json() },
   ),

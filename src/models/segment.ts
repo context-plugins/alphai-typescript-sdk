@@ -1,5 +1,6 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
+import { scaleSegmentSchema, type ScaleSegment } from "./scale-segment.js";
 
 export type Segment = {
   name?: string;
@@ -20,7 +21,12 @@ export type Segment = {
    * holds a volume, such as units delivered).
    */
   unit?: string | null;
-  scale?: unknown;
+  /**
+   * The multiplier `numeric` is expressed in, by the same rules as a `key_metrics` row. A bare
+   * segment figure takes the table header's scale only when the segments then fit under the read's
+   * own revenue line; otherwise null. Added 2026-10-01 to every stored read.
+   */
+  scale?: ScaleSegment | null;
   /** Properties the service sent or accepts beyond those declared. */
   additionalProperties?: Record<string, JsonValue>;
 };
@@ -34,7 +40,7 @@ export const segmentSchema: Schema<Segment> = s.object<Segment>(
     driver: s.optional(s.string()),
     numeric: s.optionalNullable(s.float64()),
     unit: s.optionalNullable(s.string()),
-    scale: s.optional(s.unknown()),
+    scale: s.optionalNullable(s.lazy(() => scaleSegmentSchema)),
     _keysMap: {
       yoyChange: "yoy_change",
       qoqChange: "qoq_change",

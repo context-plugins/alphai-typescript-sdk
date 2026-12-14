@@ -6,31 +6,20 @@ import type { RawClient } from "../core/raw-client.js";
 import type { ErrorDecoders } from "../core/response-decoder.js";
 import * as s from "../core/validation/index.js";
 import type { Schema } from "../core/validation/schema.js";
+import { Market, marketSchema } from "../models/market.js";
+import { Order, orderSchema } from "../models/order.js";
+import { Scope, scopeSchema } from "../models/scope.js";
 import {
-  marketGetRadarSnapshotSchema,
-  type MarketGetRadarSnapshot,
-} from "../models/market-get-radar-snapshot.js";
-import {
-  orderGetRadarSnapshotSchema,
-  type OrderGetRadarSnapshot,
-} from "../models/order-get-radar-snapshot.js";
-import {
-  scopeGetRadarSnapshotSchema,
-  type ScopeGetRadarSnapshot,
-} from "../models/scope-get-radar-snapshot.js";
-import {
-  sentiment1GetRadarSnapshotSchema,
-  type Sentiment1GetRadarSnapshot,
-} from "../models/sentiment1-get-radar-snapshot.js";
+  SentimentAlphAiRestRadarApi,
+  sentimentAlphAiRestRadarApiSchema,
+} from "../models/sentiment-alph-ai-rest-radar-api.js";
 import { snapshotPreviewDtoSchema, type SnapshotPreviewDto } from "../models/snapshot-preview-dto.js";
 import {
-  sort2GetRadarSnapshotSchema,
-  type Sort2GetRadarSnapshot,
-} from "../models/sort2-get-radar-snapshot.js";
-import {
-  windowGetRadarSnapshotSchema,
-  type WindowGetRadarSnapshot,
-} from "../models/window-get-radar-snapshot.js";
+  SortAlphAiRestRadarApi,
+  sortAlphAiRestRadarApiSchema,
+} from "../models/sort-alph-ai-rest-radar-api.js";
+import { minZInternalSchema, minZSchema, type MinZ } from "../models/unions/min-z.js";
+import { Window, windowSchema } from "../models/window.js";
 import type { Servers } from "../servers.js";
 
 /**
@@ -48,7 +37,7 @@ export class Radar {
   }
 
   /**
-   * getRadarSnapshot
+   * Rank market or saved-watchlist news activity
    *
    * @remarks
    * Descriptive news-activity ranking. Free delay 3600 seconds; Basic 900 seconds; Pro no added
@@ -92,7 +81,7 @@ export class Radar {
    * @throws {@link Radar.GetRadarSnapshotError} when the API answers with an error status — narrow
    * on `err.payload.kind`
    *
-   * @throws {@link AlphaaiError} when no usable response was produced: a connection failure, a
+   * @throws {@link AlphaiError} when no usable response was produced: a connection failure, a
    * timeout, a body that would not decode, a value that would not encode, or a credential that
    * could not be obtained
    */
@@ -107,40 +96,24 @@ export class Radar {
         auth: this.#auth.apiKey,
         pathParams: [],
         query: [
-          {
-            name: "window",
-            value: request.window,
-            schema: s.optional(s.lazy(() => windowGetRadarSnapshotSchema)),
-          },
-          {
-            name: "scope",
-            value: request.scope,
-            schema: s.optional(s.lazy(() => scopeGetRadarSnapshotSchema)),
-          },
-          {
-            name: "market",
-            value: request.market,
-            schema: s.optional(s.lazy(() => marketGetRadarSnapshotSchema)),
-          },
+          { name: "window", value: request.window, schema: s.defaulted(windowSchema, Window._24H) },
+          { name: "scope", value: request.scope, schema: s.defaulted(scopeSchema, Scope.Market) },
+          { name: "market", value: request.market, schema: s.defaulted(marketSchema, Market.All) },
           { name: "ticker", value: request.ticker, schema: s.optional(s.string()) },
           { name: "tickers", value: request.tickers, schema: s.optional(s.string()) },
           { name: "search", value: request.search, schema: s.optional(s.string()) },
           {
             name: "sort",
             value: request.sort,
-            schema: s.optional(s.lazy(() => sort2GetRadarSnapshotSchema)),
+            schema: s.defaulted(sortAlphAiRestRadarApiSchema, SortAlphAiRestRadarApi.Score),
           },
-          {
-            name: "order",
-            value: request.order,
-            schema: s.optional(s.lazy(() => orderGetRadarSnapshotSchema)),
-          },
+          { name: "order", value: request.order, schema: s.defaulted(orderSchema, Order.Desc) },
           {
             name: "sentiment",
             value: request.sentiment,
-            schema: s.optional(s.lazy(() => sentiment1GetRadarSnapshotSchema)),
+            schema: s.defaulted(sentimentAlphAiRestRadarApiSchema, SentimentAlphAiRestRadarApi.All),
           },
-          { name: "min_z", value: request.minZ, schema: s.optional(s.float64()) },
+          { name: "min_z", value: request.minZ, schema: s.optional(s.lazy(() => minZInternalSchema)) },
           { name: "limit", value: request.limit, schema: s.defaulted(s.int(), 50) },
           { name: "offset", value: request.offset, schema: s.defaulted(s.int(), 0) },
           { name: "cursor", value: request.cursor, schema: s.optional(s.string()) },
@@ -159,17 +132,23 @@ export class Radar {
 
 export namespace Radar {
   export type GetRadarSnapshotRequest = {
-    /** Window ending at as_of, not at wall-clock now. */
-    window?: WindowGetRadarSnapshot;
+    /** Window ending at as_of, not at wall-clock now. @default Window._24H */
+    window?: Window;
     /**
      * market scans all tickers without a tier ticker cap. watchlist requires authentication and
      * reads only the caller's existing saved symbols, matched exactly. An empty list returns no
      * results. Existing watchlist entitlements apply (default Free 10, Basic/Pro unlimited); no
      * separate Radar allowance.
+     *
+     * @default Scope.Market
      */
-    scope?: ScopeGetRadarSnapshot;
-    /** Filter within the selected scope; international includes all intl:* markets. */
-    market?: MarketGetRadarSnapshot;
+    scope?: Scope;
+    /**
+     * Filter within the selected scope; international includes all intl:* markets.
+     *
+     * @default Market.All
+     */
+    market?: Market;
     /** One exact ticker, case-insensitive. No alias expansion. Mutually exclusive with tickers. */
     ticker?: string;
     /**
@@ -185,17 +164,21 @@ export namespace Radar {
     /**
      * score, stories (total), model_stories, sentiment or sentiment_change (current minus prior
      * window). Missing values last; ties use total story count then ticker.
+     *
+     * @default SortAlphAiRestRadarApi.Score
      */
-    sort?: Sort2GetRadarSnapshot;
-    /** asc or desc (default). Missing metrics always remain last. */
-    order?: OrderGetRadarSnapshot;
+    sort?: SortAlphAiRestRadarApi;
+    /** asc or desc (default). Missing metrics always remain last. @default Order.Desc */
+    order?: Order;
     /**
      * all, positive (>0.15), negative (<-0.15), mixed (inclusive -0.15 through 0.15). Null metrics
      * match only all.
+     *
+     * @default SentimentAlphAiRestRadarApi.All
      */
-    sentiment?: Sentiment1GetRadarSnapshot;
+    sentiment?: SentimentAlphAiRestRadarApi;
     /** Minimum descriptive activity score, not a confirmed candidate filter. */
-    minZ?: number;
+    minZ?: MinZ;
     /**
      * Page size only, never a tier ticker cap. Follow next_cursor with the same filters and page
      * size.
@@ -220,16 +203,16 @@ export namespace Radar {
 
   export const getRadarSnapshotRequestSchema: Schema<GetRadarSnapshotRequest> = s.lazySchema(() =>
     s.object<GetRadarSnapshotRequest>({
-      window: s.optional(s.lazy(() => windowGetRadarSnapshotSchema)),
-      scope: s.optional(s.lazy(() => scopeGetRadarSnapshotSchema)),
-      market: s.optional(s.lazy(() => marketGetRadarSnapshotSchema)),
+      window: s.defaulted(windowSchema, Window._24H),
+      scope: s.defaulted(scopeSchema, Scope.Market),
+      market: s.defaulted(marketSchema, Market.All),
       ticker: s.optional(s.string().check(s.maxLength(32))),
       tickers: s.optional(s.string().check(s.maxLength(16384))),
       search: s.optional(s.string().check(s.maxLength(32))),
-      sort: s.optional(s.lazy(() => sort2GetRadarSnapshotSchema)),
-      order: s.optional(s.lazy(() => orderGetRadarSnapshotSchema)),
-      sentiment: s.optional(s.lazy(() => sentiment1GetRadarSnapshotSchema)),
-      minZ: s.optional(s.float64().check(s.gte(0), s.lte(8))),
+      sort: s.defaulted(sortAlphAiRestRadarApiSchema, SortAlphAiRestRadarApi.Score),
+      order: s.defaulted(orderSchema, Order.Desc),
+      sentiment: s.defaulted(sentimentAlphAiRestRadarApiSchema, SentimentAlphAiRestRadarApi.All),
+      minZ: s.optional(s.lazy(() => minZSchema)),
       limit: s.defaulted(s.int().check(s.gte(1), s.lte(100)), 50),
       offset: s.defaulted(s.int().check(s.gte(0)), 0),
       cursor: s.optional(s.string().check(s.maxLength(4096))),

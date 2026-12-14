@@ -1,6 +1,9 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
-import { pattern2Schema, type Pattern2 } from "./pattern2.js";
+import {
+  PatternAlphAiRestRadarApi,
+  patternAlphAiRestRadarApiSchema,
+} from "./pattern-alph-ai-rest-radar-api.js";
 import { radarClusterFilingSchema, type RadarClusterFiling } from "./radar-cluster-filing.js";
 
 export type RadarClusterContext = {
@@ -9,7 +12,8 @@ export type RadarClusterContext = {
   knownAt: Date;
   buyers: number;
   officerDirectorBuyers: number;
-  pattern?: Pattern2;
+  /** @default PatternAlphAiRestRadarApi.OpenMarket */
+  pattern?: PatternAlphAiRestRadarApi;
   filingsCount: number;
   evidence: RadarClusterFiling[];
   evidenceTruncated: boolean;
@@ -24,7 +28,7 @@ export const radarClusterContextSchema: Schema<RadarClusterContext> = s.object<R
     knownAt: s.dateTime(),
     buyers: s.int(),
     officerDirectorBuyers: s.int(),
-    pattern: s.optional(s.lazy(() => pattern2Schema)),
+    pattern: s.defaulted(patternAlphAiRestRadarApiSchema, PatternAlphAiRestRadarApi.OpenMarket),
     filingsCount: s.int(),
     evidence: s.array(s.lazy(() => radarClusterFilingSchema)),
     evidenceTruncated: s.boolean(),

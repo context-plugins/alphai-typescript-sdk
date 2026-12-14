@@ -1,7 +1,15 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 import { formSchema, type Form } from "./form.js";
-import { kindSchema, type Kind } from "./kind.js";
+import { eventDateSchema, type EventDate } from "./unions/event-date.js";
+import {
+  kindRadarFilingContextSchema,
+  type KindRadarFilingContext,
+} from "./unions/kind-radar-filing-context.js";
+import { newsPublishedSchema, type NewsPublished } from "./unions/news-published.js";
+import { newsTitleSchema, type NewsTitle } from "./unions/news-title.js";
+import { periodLabelSchema, type PeriodLabel } from "./unions/period-label.js";
+import { primaryItemSchema, type PrimaryItem } from "./unions/primary-item.js";
 
 export type RadarFilingContext = {
   form: Form;
@@ -11,9 +19,9 @@ export type RadarFilingContext = {
   secUrl: string;
   newsUid: string;
   /** Article title frozen at the context cutoff. */
-  newsTitle?: string;
+  newsTitle?: NewsTitle;
   /** Article publication time for its AlphAI URL. */
-  newsPublished?: Date;
+  newsPublished?: NewsPublished;
   /**
    * An enriched article existed before the context cutoff. False on older snapshots without
    * metadata.
@@ -22,10 +30,10 @@ export type RadarFilingContext = {
    */
   hasArticle?: boolean;
   items?: string[];
-  primaryItem?: string;
-  eventDate?: string;
-  kind?: Kind;
-  periodLabel?: string;
+  primaryItem?: PrimaryItem;
+  eventDate?: EventDate;
+  kind?: KindRadarFilingContext;
+  periodLabel?: PeriodLabel;
   /** Properties the service sent or accepts beyond those declared. */
   additionalProperties?: Record<string, JsonValue>;
 };
@@ -38,14 +46,14 @@ export const radarFilingContextSchema: Schema<RadarFilingContext> = s.object<Rad
     observedAt: s.dateTime(),
     secUrl: s.string(),
     newsUid: s.string(),
-    newsTitle: s.optional(s.string()),
-    newsPublished: s.optional(s.dateTime()),
+    newsTitle: s.optional(s.lazy(() => newsTitleSchema)),
+    newsPublished: s.optional(s.lazy(() => newsPublishedSchema)),
     hasArticle: s.defaulted(s.boolean(), false),
     items: s.optional(s.array(s.string())),
-    primaryItem: s.optional(s.string()),
-    eventDate: s.optional(s.dateOnly()),
-    kind: s.optional(s.lazy(() => kindSchema)),
-    periodLabel: s.optional(s.string()),
+    primaryItem: s.optional(s.lazy(() => primaryItemSchema)),
+    eventDate: s.optional(s.lazy(() => eventDateSchema)),
+    kind: s.optional(s.lazy(() => kindRadarFilingContextSchema)),
+    periodLabel: s.optional(s.lazy(() => periodLabelSchema)),
     _keysMap: {
       accessionNumber: "accession_number",
       filedAt: "filed_at",

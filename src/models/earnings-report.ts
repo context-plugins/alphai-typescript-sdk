@@ -1,8 +1,10 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
+import { guidanceSchema, type Guidance } from "./guidance.js";
 import { keyMetricSchema, type KeyMetric } from "./key-metric.js";
 import { quoteSchema, type Quote } from "./quote.js";
 import { segmentSchema, type Segment } from "./segment.js";
+import { tableScaleSchema, type TableScale } from "./table-scale.js";
 import { verdictSchema, type Verdict } from "./verdict.js";
 import { vsPriorGuidanceSchema, type VsPriorGuidance } from "./vs-prior-guidance.js";
 
@@ -24,7 +26,7 @@ export type EarningsReport = {
   verdictReason?: string;
   keyMetrics: KeyMetric[];
   segments?: Segment[];
-  guidance?: unknown;
+  guidance?: Guidance | null;
   /** Reported figure vs the company's own prior outlook, when available. */
   vsPriorGuidance?: VsPriorGuidance[];
   capitalReturns?: string[];
@@ -38,7 +40,14 @@ export type EarningsReport = {
   /** What the filing did NOT state, named rather than guessed. */
   missingItems?: string[];
   numbersVerifiedFromDocument?: boolean;
-  tableScale?: unknown;
+  /**
+   * The unit the filing's own table headers name (`(In millions, except per share data)`). The
+   * prose and list fields (`analysis`, `balance_sheet_cash_flow`, `capital_returns`, `concerns`, …)
+   * quote table figures as printed, so in a read with `table_scale: millions` a bare `$36,197`
+   * there is $36,197 million; per-share figures are always as printed. Null when the headers name
+   * no unit or name two without a clear majority. Added 2026-10-01 to every stored read.
+   */
+  tableScale?: TableScale | null;
   /** Properties the service sent or accepts beyond those declared. */
   additionalProperties?: Record<string, JsonValue>;
 };
@@ -54,7 +63,7 @@ export const earningsReportSchema: Schema<EarningsReport> = s.object<EarningsRep
     verdictReason: s.optional(s.string()),
     keyMetrics: s.array(s.lazy(() => keyMetricSchema)),
     segments: s.optional(s.array(s.lazy(() => segmentSchema))),
-    guidance: s.optional(s.unknown()),
+    guidance: s.optionalNullable(s.lazy(() => guidanceSchema)),
     vsPriorGuidance: s.optional(s.array(s.lazy(() => vsPriorGuidanceSchema))),
     capitalReturns: s.optional(s.array(s.string())),
     balanceSheetCashFlow: s.optional(s.array(s.string())),
@@ -65,7 +74,7 @@ export const earningsReportSchema: Schema<EarningsReport> = s.object<EarningsRep
     analysis: s.string(),
     missingItems: s.optional(s.array(s.string())),
     numbersVerifiedFromDocument: s.optional(s.boolean()),
-    tableScale: s.optional(s.unknown()),
+    tableScale: s.optionalNullable(s.lazy(() => tableScaleSchema)),
     _keysMap: {
       fiscalPeriod: "fiscal_period",
       periodEnd: "period_end",

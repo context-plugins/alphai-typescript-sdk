@@ -1,6 +1,7 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 import { basisSchema, type Basis } from "./basis.js";
+import { scaleSchema, type Scale } from "./scale.js";
 
 export type KeyMetric = {
   name?: string;
@@ -26,7 +27,17 @@ export type KeyMetric = {
    * points, null for a plain count (shares, units, multiples).
    */
   unit?: string | null;
-  scale?: unknown;
+  /**
+   * The multiplier `numeric` is expressed in. Filled only when something in the filing says it: the
+   * printed value (`$6.76 billion`, `$60,801 (In millions)`), the metric name, the row's own prior
+   * figure, the same amount printed with its unit in the filing's prose, or the filing's table
+   * header when it names one scale for its tables. Per-share and percentage figures are `ones`; a
+   * per-unit metric (revenue per customer, a price per ounce) never takes a table's scale. Null
+   * means the filing did not say — treat `numeric` as unscaled at your own risk rather than assume
+   * millions. Added 2026-09-12; the rules were tightened and every stored read recomputed on
+   * 2026-10-01.
+   */
+  scale?: Scale | null;
   /** Properties the service sent or accepts beyond those declared. */
   additionalProperties?: Record<string, JsonValue>;
 };
@@ -42,7 +53,7 @@ export const keyMetricSchema: Schema<KeyMetric> = s.object<KeyMetric>(
     qoqChange: s.optionalNullable(s.string()),
     numeric: s.optionalNullable(s.float64()),
     unit: s.optionalNullable(s.string()),
-    scale: s.optional(s.unknown()),
+    scale: s.optionalNullable(s.lazy(() => scaleSchema)),
     _keysMap: {
       priorYear: "prior_year",
       priorQuarter: "prior_quarter",

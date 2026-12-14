@@ -1,5 +1,6 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
+import { coverageArchiveDaysSchema, type CoverageArchiveDays } from "./coverage-archive-days.js";
 import { coverageChannelSchema, type CoverageChannel } from "./coverage-channel.js";
 import { sourceSchema, type Source } from "./source.js";
 
@@ -36,7 +37,12 @@ export type CoverageSource = {
   historyNote: string;
   /** Known scope limits of the source (what is deliberately not collected). */
   limits: string[];
-  archiveDays?: unknown;
+  /**
+   * How far back a key on each plan can page the news feeds into this source's rows; `null` where
+   * the archive gate does not apply (`earnings_reads`, `earnings_schedule`, `economic_calendar` are
+   * served by endpoints that page back freely).
+   */
+  archiveDays?: CoverageArchiveDays | null;
   /**
    * `true` when `last_ingested_at` is older than `stale_after_seconds`, or — for
    * `economic_calendar`, where `stale_after_seconds` is null — when no future occurrence is held.
@@ -64,7 +70,7 @@ export const coverageSourceSchema: Schema<CoverageSource> = s.object<CoverageSou
     cadence: s.string(),
     historyNote: s.string(),
     limits: s.array(s.string()),
-    archiveDays: s.optional(s.unknown()),
+    archiveDays: s.optionalNullable(s.lazy(() => coverageArchiveDaysSchema)),
     stale: s.boolean(),
     staleAfterSeconds: s.optionalNullable(s.int()),
     channels: s.optionalNullable(s.array(s.lazy(() => coverageChannelSchema))),

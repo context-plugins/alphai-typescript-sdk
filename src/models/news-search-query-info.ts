@@ -5,7 +5,12 @@ import { sortSchema, type Sort } from "./sort.js";
 
 /** How `/api/news/search/` read the query. */
 export type NewsSearchQueryInfo = {
+  /** See the endpoint description. */
   mode: Mode;
+  /**
+   * `relevance` (ranked) or `published` (newest first) — the latter when every word is too common
+   * to rank on.
+   */
   sort: Sort;
   /** The normalized words that were searched. */
   terms: string[];
